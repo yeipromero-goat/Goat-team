@@ -5670,12 +5670,11 @@ html.bt-light .main-content{z-index:auto}
 .bt-dr-del{min-height:44px;border:1.5px solid var(--bt-down);border-radius:14px;background:transparent;color:var(--bt-down);font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;cursor:pointer}
 .bt-dr-go:focus-visible,.bt-dr-del:focus-visible{outline:2px solid var(--bt-amber);outline-offset:2px}
 
-/* ── Fondo BLANCO en celular ──────────────────────────────────────────────
-   El script de esta pestaña pone la clase .bt-light en <html> mientras "Puntuaciones" está visible. Solo aplica en celular
-   (≤768 px, el mismo corte que usa el menú). En escritorio sigue oscuro. Para llevarlo también a escritorio, quita el @media.
+/* ── Fondo BLANCO ─────────────────────────────────────────────────────────
+   El script de esta pestaña pone la clase .bt-light en <html> mientras "Puntuaciones" está visible. Aplica en todos los tamaños de
+   pantalla (antes solo en celular, ≤768 px). Para limitarlo otra vez al celular, envuelve este bloque en @media (max-width:768px).
    El menú lateral y el encabezado móvil siguen oscuros. Las ventanas (detalle y elegir) y las tarjetas de récords conservan
    su superficie oscura, con su propia tinta clara. */
-@media (max-width:768px){
   html.bt-light, html.bt-light body{background-color:#fffffc;background-image:none}
   html.bt-light body::before{display:none}
   html.bt-light .main-content{--text:#1b2743;--muted:rgba(27,39,67,0.72);--hint:rgba(27,39,67,0.64);--border:rgba(27,39,67,0.14);--surface:#f6f7fa;--surface2:#eceef3}
@@ -5695,7 +5694,7 @@ html.bt-light .main-content{z-index:auto}
   html.bt-light .bt-wcard{border:1px solid rgba(27,39,67,0.14);box-shadow:0 2px 10px rgba(27,39,67,0.08)}
   html.bt-light .bt-disc-card.bt-start{box-shadow:0 1px 6px rgba(27,39,67,0.12)}
   html.bt-light .bt-bow{box-shadow:0 1px 5px rgba(27,39,67,0.14)}
-}
+
 </style>
 
 <div class="bt-app">
@@ -7538,9 +7537,9 @@ function btClosePop(){
   document.addEventListener('keydown',ev=>{ if(ev.key==='Escape' && box.classList.contains('open')) btClosePop(); });
 })();
 
-// ══════════ Fondo blanco en celular ══════════
+// ══════════ Fondo blanco ══════════
 // Marca <html> con .bt-light mientras esta pestaña está activa (la activa/desactiva switchTab con la clase .active del panel).
-// El CSS solo lo aplica en pantallas de celular; al cambiar de pestaña la clase se quita y vuelve el fondo oscuro de la app.
+// El CSS lo aplica en todos los tamaños de pantalla; al cambiar de pestaña la clase se quita y vuelve el fondo oscuro de la app.
 (function(){
   const panel=document.getElementById('tab-bitacora'); if(!panel) return;
   const root=document.documentElement;
