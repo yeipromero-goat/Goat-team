@@ -8349,6 +8349,36 @@ if(window._supabaseUserId && window._supabaseToken){
 .cp-ban-compact .cp-ban-art{width:34%}
 .cp-ban-res{display:flex;align-items:baseline;gap:8px;margin-top:6px}
 .cp-ban-pos{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:0.04em;line-height:1;color:#fff}
+
+/* ── Fondo claro (lobby y Mis partidas) ──
+   El script de esta pestaña pone la clase .cp-claro en <html> SOLO mientras se ve el lobby o Mis partidas, que son las pantallas ya
+   rediseñadas con banners. Crear torneo, la sala, la liga y el panel de admin siguen oscuras: tienen decenas de colores claros fijados
+   a mano y necesitan su propio rediseño antes de pasar a blanco. Mismo mecanismo que Plan semanal y el Temporizador.
+   Los colores del tema se redefinen SOLO dentro de .main-content, así que las ventanas que se agregan al <body> siguen oscuras.
+   Para limitarlo al celular, envuelve este bloque en @media (max-width:768px). */
+html.cp-claro,html.cp-claro body{background-color:#fffffc;background-image:none}
+html.cp-claro body::before{display:none}
+html.cp-claro .main-content{--text:#1b2743;--muted:rgba(27,39,67,0.72);--hint:rgba(27,39,67,0.64);--border:rgba(27,39,67,0.14);--ic-accent:#d9962a;
+  --cp-ink:#1b2743;--cp-ink-2:rgba(27,39,67,0.8);--cp-ink-3:rgba(27,39,67,0.68);--cp-ink-4:rgba(27,39,67,0.55);
+  --cp-line:rgba(27,39,67,0.3);--cp-line-soft:rgba(27,39,67,0.14);--cp-fill:#f6f7fa;--cp-field:#eef0f5;--cp-down:#c4332b;--cp-up:#167a5a}
+html.cp-claro .mobile-header{background:rgba(14,14,14,0.96)}
+html.cp-claro .sidebar{background:rgba(20,20,20,0.96)}
+/* dentro de los banners (fondo de color) los colores del tema siguen como siempre: blanco sobre color */
+html.cp-claro .cp-ban{--cp-ink:#f2f2f2;--cp-ink-2:rgba(255,255,255,0.75);--cp-ink-3:rgba(255,255,255,0.58);--cp-ink-4:rgba(255,255,255,0.45);
+  --cp-line:rgba(255,255,255,0.18);--cp-line-soft:rgba(255,255,255,0.09);--cp-fill:rgba(255,255,255,0.05);--cp-field:#1a1a1a;--cp-down:#e05555;--cp-up:#5dcaa5}
+html.cp-claro .cp-badge-open,html.cp-claro .cp-ban-ok{background:#5dcaa5}
+/* banners: borde más oscuro para que se lean sobre blanco, y una sombra menos pesada */
+html.cp-claro .cp-ban{--be:#4a6bb5;--bg:rgba(74,107,181,0.3);box-shadow:0 0 14px var(--bg),0 4px 10px rgba(27,39,67,0.25)}
+html.cp-claro .cp-ban-outdoor{--be:#d9604a;--bg:rgba(217,96,74,0.3)}
+html.cp-claro .cp-ban-indoor{--be:#2f8f9c;--bg:rgba(47,143,156,0.3)}
+html.cp-claro .cp-ban-field{--be:#a88a00;--bg:rgba(168,138,0,0.3)}
+html.cp-claro .cp-ban-3d{--be:#a07a45;--bg:rgba(160,122,69,0.3)}
+html.cp-claro .cp-ban-amber{--be:#b7791a;--bg:rgba(183,121,26,0.3)}
+html.cp-claro .cp-ban-done{--be:#7d8798;--bg:rgba(125,135,152,0.25)}
+/* etiqueta "Finalizada" dentro del banner gris: daba 4.1:1 */
+.cp-ban .cp-badge-closed{color:#fff}
+/* texto de ayuda del campo del código: el gris por defecto del navegador daba 4.48:1 */
+.cp-ban-in::placeholder{color:#5a6377;opacity:1}
 </style>
 
 <div class="cp" id="cp-app">
@@ -11504,6 +11534,25 @@ if(window._supabaseUserId){
   window.addEventListener('supabase-user-ready', cpInit);
 }
 
+})();
+</script>
+<script>
+// Marca <html> con .cp-claro solo mientras Competencias está visible Y se ve el lobby o Mis partidas.
+// (cpShowTab alterna las pantallas con style.display; se observa ese cambio.)
+(function(){
+  const panel=document.getElementById('tab-competencias'); if(!panel) return;
+  const root=document.documentElement;
+  const LIGHT=['cp-tab-lobby','cp-tab-mis'], ALL=['cp-tab-lobby','cp-tab-mis','cp-tab-create','cp-tab-room','cp-tab-admin'];
+  const sync=function(){
+    const on=panel.classList.contains('active') && LIGHT.some(function(id){ const e=document.getElementById(id); return e && e.style.display!=='none'; });
+    root.classList.toggle('cp-claro',on);
+  };
+  sync();
+  if(window.MutationObserver){
+    const mo=new MutationObserver(sync);
+    mo.observe(panel,{attributes:true,attributeFilter:['class']});
+    ALL.forEach(function(id){ const e=document.getElementById(id); if(e) mo.observe(e,{attributes:true,attributeFilter:['style']}); });
+  }
 })();
 </script>
 </div>
