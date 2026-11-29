@@ -14825,395 +14825,337 @@ document.addEventListener('supabase-user-ready', ()=>{
 
 <div id="tab-coach" class="tab-panel">
 <style>
-.co-wrap{ max-width:680px; margin:0 auto; }
-
-/* Filters bar */
-.co-filters{
-  background:var(--surface);
-  border:0.5px solid var(--border2);
-  border-radius:12px;
-  padding:14px;
-  margin-bottom:12px;
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:8px;
+/* ═══ Coach · mismo lenguaje que Competencias, Plan semanal, Puntuaciones y Mi Perfil ═══
+   Página blanca (el script pone .co-claro en <html> mientras esta pestaña está visible). Los filtros y el detalle de cada
+   arquero van en ventanas desde abajo, como en Puntuaciones y Mi Perfil. */
+.co-app{max-width:680px;margin:0 auto;font-family:'DM Sans',sans-serif;color:var(--co-ink)}
+/* Colores: también para las ventanas y el aviso, que viven FUERA de .co-app */
+.co-app,.co-sheet,.co-toast{
+  --co-ink:#1b2743;--co-ink-2:rgba(27,39,67,0.82);--co-ink-3:rgba(27,39,67,0.7);
+  --co-hair:rgba(27,39,67,0.16);--co-line:rgba(27,39,67,0.55);--co-card:#fff;--co-field:#eef0f5;--co-field-line:rgba(27,39,67,0.35);
+  --co-navy:#182440;--co-amber:#f5c06a;--co-dotted:#4eabc6;--co-down:#c4332b;--co-up:#167a5a;
 }
-@media(min-width:520px){
-  .co-filters{ grid-template-columns:1fr 1fr 1fr 1fr; }
-}
-.co-filter-label{
-  font-size:9px;font-weight:600;letter-spacing:.08em;
-  text-transform:uppercase;color:rgba(255,255,255,0.3);
-  margin-bottom:4px;
-}
-.co-select{
-  width:100%;padding:8px 10px;
-  border:0.5px solid rgba(255,255,255,0.1);
-  border-radius:8px;
-  background:#1a1a1a;
-  color:var(--text);font-size:12px;
-  font-family:'DM Sans',sans-serif;
-}
-.co-select:focus{ outline:none;border-color:rgba(216,209,90,0.4); }
-
-/* Stats summary */
-.co-stats-row{
-  display:grid;grid-template-columns:repeat(4,1fr);
-  gap:8px;margin-bottom:12px;
-}
-.co-stat-box{
-  background:var(--surface);
-  border:0.5px solid var(--border2);
-  border-radius:10px;
-  padding:12px 10px;
-  text-align:center;
-}
-.co-stat-val{
-  font-family:'Bebas Neue',sans-serif;
-  font-size:26px;color:#d8d15a;line-height:1;
-}
-.co-stat-lbl{
-  font-size:9px;color:rgba(255,255,255,0.35);
-  text-transform:uppercase;letter-spacing:.06em;
-  margin-top:3px;
-}
-
-/* Archer table */
-.co-table{
-  background:var(--surface);
-  border:0.5px solid var(--border2);
-  border-radius:12px;
-  overflow:hidden;
-  margin-bottom:12px;
-}
-.co-table-head{
-  display:grid;
-  grid-template-columns:1fr 80px 60px 60px 60px;
-  padding:8px 14px;
-  background:rgba(255,255,255,0.03);
-  border-bottom:0.5px solid rgba(255,255,255,0.06);
-  font-size:9px;font-weight:600;letter-spacing:.08em;
-  text-transform:uppercase;color:rgba(255,255,255,0.3);
-}
-.co-row{
-  display:grid;
-  grid-template-columns:1fr 80px 60px 60px 60px;
-  padding:10px 14px;
-  border-bottom:0.5px solid rgba(255,255,255,0.04);
-  align-items:center;
-  transition:background .1s;
-  cursor:pointer;
-}
-.co-row:last-child{ border-bottom:none; }
-.co-row:hover{ background:rgba(255,255,255,0.03); }
-
-.co-archer-name{
-  font-size:13px;font-weight:600;color:#fff;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
-}
-.co-archer-meta{
-  font-size:10px;color:rgba(255,255,255,0.35);margin-top:1px;
-}
-.co-num{
-  font-family:'Bebas Neue',sans-serif;
-  font-size:18px;text-align:right;
-}
-.co-pill{
-  font-size:9px;padding:2px 7px;border-radius:10px;
-  font-weight:600;display:inline-block;
-}
-
-/* Detail drawer */
-.co-detail{
-  background:var(--surface);
-  border:0.5px solid rgba(216,209,90,0.2);
-  border-radius:12px;
-  padding:16px;
-  margin-bottom:12px;
-  display:none;
-}
-.co-detail.open{ display:block; }
-.co-detail-title{
-  font-family:'Bebas Neue',sans-serif;
-  font-size:20px;letter-spacing:.04em;
-  color:#d8d15a;margin-bottom:12px;
-}
-.co-mini-stat{
-  display:flex;justify-content:space-between;align-items:center;
-  padding:7px 0;
-  border-bottom:0.5px solid rgba(255,255,255,0.05);
-  font-size:12px;
-}
-.co-mini-stat:last-child{ border-bottom:none; }
-.co-mini-label{ color:rgba(255,255,255,0.45); }
-.co-mini-val{ font-weight:600;color:#fff; }
-
-/* Multi-select chips */
-.co-chip-group{
-  display:flex;flex-wrap:wrap;gap:6px;
-  margin-bottom:10px;
-}
-.co-chip{
-  padding:5px 12px;border-radius:20px;
-  font-size:11px;font-weight:600;
-  border:0.5px solid rgba(255,255,255,0.1);
-  background:rgba(255,255,255,0.04);
-  color:rgba(255,255,255,0.3);
-  cursor:pointer;font-family:'DM Sans',sans-serif;
-  transition:all .15s;
-  -webkit-tap-highlight-color:transparent;
-  user-select:none;
-}
-.co-chip:active{ transform:scale(0.95); }
-.co-chip.sel{
-  background:rgba(216,209,90,0.12);
-  border-color:rgba(216,209,90,0.45);
-  color:#d8d15a;
-}
-.co-chip-label{
-  font-size:9px;font-weight:600;letter-spacing:.08em;
-  text-transform:uppercase;color:rgba(255,255,255,0.25);
-  margin-bottom:4px;
-}
-.co-tf-btn{
-  padding:5px 12px;border-radius:20px;
-  font-size:11px;font-weight:600;
-  border:0.5px solid rgba(255,255,255,0.12);
-  background:transparent;color:rgba(255,255,255,0.4);
-  cursor:pointer;font-family:'DM Sans',sans-serif;
-  transition:all .15s;
-}
-.co-tf-btn:hover{ color:#fff;border-color:rgba(255,255,255,0.3); }
-.co-tf-btn.co-tf-act{
-  background:rgba(216,209,90,0.12);
-  border-color:rgba(216,209,90,0.4);
-  color:#d8d15a;
-}
-.co-empty{
-  text-align:center;padding:32px 0;
-  font-size:12px;color:rgba(255,255,255,0.3);
-}
-.co-empty-icon{ font-size:32px;margin-bottom:8px; }
-
-/* Loading */
-.co-loading{
-  text-align:center;padding:24px;
-  font-size:12px;color:rgba(255,255,255,0.35);
-}
+.co-app [hidden],.co-sheet [hidden]{display:none!important}
+.co-app button,.co-sheet button,.co-sheet select{font-family:'DM Sans',sans-serif}
+/* ── página blanca ── */
+html.co-claro,html.co-claro body{background-color:#fffffc;background-image:none}
+html.co-claro body::before{display:none}
+html.co-claro .main-content{--text:#1b2743;--muted:rgba(27,39,67,0.72);--hint:rgba(27,39,67,0.64);--border:rgba(27,39,67,0.14);--ic-accent:#d9962a}
+html.co-claro .mobile-header{background:rgba(14,14,14,0.96)}
+html.co-claro .sidebar{background:rgba(20,20,20,0.96)}
+/* ── banner ── */
+.co-ban{--bb:linear-gradient(100deg,#182440 0%,#243a68 60%,#35508c 100%);--be:#4a6bb5;--bg:rgba(74,107,181,0.3);position:relative;display:block;box-sizing:border-box;width:100%;margin:0 0 12px;padding:0;border:3px solid var(--be);border-radius:20px;overflow:hidden;background:var(--bb);color:#fff;text-align:left;box-shadow:0 0 14px var(--bg),0 4px 10px rgba(27,39,67,0.25)}
+.co-ban::before{content:"";position:absolute;inset:0;border-radius:17px;border:2px solid rgba(255,255,255,0.92);pointer-events:none;z-index:4}
+.co-ban-mark{position:absolute;left:-34px;top:50%;width:170px;height:170px;transform:translateY(-50%);fill:none;stroke:#fff;stroke-opacity:0.12;stroke-width:6;pointer-events:none}
+.co-ban-art{position:absolute;top:0;right:0;bottom:0;width:30%;background:rgba(255,255,255,0.55);clip-path:polygon(32% 0,100% 0,100% 100%,0 100%);z-index:1;pointer-events:none}
+.co-ban-art::before{content:"";position:absolute;inset:0;background:linear-gradient(165deg,#d4effa 0%,#5ab4d6 100%);clip-path:polygon(38% 0,100% 0,100% 100%,7% 100%)}
+.co-ban-art>svg{position:absolute;left:38%;top:50%;width:58%;height:auto;max-height:90%;transform:translateY(-50%)}
+.co-ban-body{position:relative;z-index:2;padding:14px 32% 14px 18px;min-height:96px}
+.co-pill{display:inline-block;margin-bottom:6px;padding:2px 10px;border-radius:12px;font-size:11px;font-weight:800;background:#f5c06a;color:#182440}
+.co-ban-t{margin-bottom:3px;font-size:19px;font-weight:800;font-style:italic;line-height:1.15;text-shadow:0 2px 0 rgba(0,0,0,0.3);overflow-wrap:anywhere}
+.co-ban-s{font-size:12px;line-height:1.4;color:rgba(255,255,255,0.96);text-shadow:0 1px 1px rgba(0,0,0,0.25)}
+.co-ban-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.co-btn-sm{flex:none;min-height:36px;padding:6px 14px;border:2px solid #fffffc;border-radius:12px;background:var(--co-amber);color:#182440;font-size:12px;font-weight:700;cursor:pointer}
+.co-btn-sm.ghost{background:rgba(255,255,255,0.14);color:#fff;border-color:rgba(255,255,255,0.7)}
+.co-btn-sm:focus-visible,.co-btn-a:focus-visible,.co-btn-s:focus-visible,.co-chip:focus-visible,.co-seg button:focus-visible,.co-row:focus-visible,.co-x:focus-visible,.co-fc:focus-visible,.co-sort button:focus-visible,.co-trrow:focus-visible,.co-wk:focus-visible{outline:3px solid var(--co-amber);outline-offset:2px}
+/* ── botones ── */
+.co-btn-a{display:block;width:100%;min-height:50px;border:2px solid #b7791a;border-radius:12px;background:var(--co-amber);color:#182440;font-size:15px;font-weight:800;cursor:pointer;box-shadow:0 3px 8px rgba(27,39,67,0.25)}
+.co-btn-s{display:block;width:100%;min-height:46px;border:1.5px solid var(--co-line);border-radius:12px;background:transparent;color:var(--co-ink-2);font-size:14px;font-weight:700;cursor:pointer}
+/* ── control segmentado ── */
+.co-seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 14px}
+.co-seg button{min-height:46px;padding:10px 8px;border:2px solid var(--co-navy);border-radius:14px;background:var(--co-navy);color:#fff;font-size:14px;font-weight:700;cursor:pointer}
+.co-seg button[aria-pressed="true"]{background:#fffffc;color:#182440;border-color:#000}
+/* ── filtros activos ── */
+.co-fchips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.co-fc{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:4px 10px 4px 12px;border:1.5px solid var(--co-navy);border-radius:16px;background:#fffffc;color:var(--co-ink);font-size:12px;font-weight:700;cursor:pointer}
+.co-fc::after{content:"×";font-size:16px;line-height:1;color:var(--co-ink-3)}
+/* ── buscar y filtrar a la vista ── */
+.co-quick{margin:0 0 14px}
+.co-searchbox{position:relative;margin:0 0 12px}
+.co-app .co-search{width:100%;box-sizing:border-box;min-height:48px;padding:10px 44px 10px 14px;border:2px solid var(--co-field-line);border-radius:14px;background:var(--co-field);color:var(--co-ink);font-size:15px;font-family:'DM Sans',sans-serif;outline:none;-webkit-appearance:none;appearance:none}
+.co-app .co-search::placeholder{color:var(--co-ink-3);opacity:1}
+.co-app .co-search:focus{border-color:#182440;background:#fff;box-shadow:0 0 0 3px rgba(245,192,106,0.7)}
+.co-app .co-search::-webkit-search-cancel-button{display:none}
+.co-q-x{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:40px;height:40px;border:none;border-radius:50%;background:transparent;color:var(--co-ink-2);font-size:24px;line-height:1;cursor:pointer}
+.co-q-x:focus-visible{outline:3px solid var(--co-amber);outline-offset:1px}
+.co-chips.scroll{flex-wrap:nowrap;overflow-x:auto;padding:2px 2px 8px;margin-bottom:4px;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+.co-chips.scroll .co-chip{flex:none}
+.co-chip .co-n{font-size:12px;font-weight:800;opacity:0.85}
+.co-chip:disabled{border-style:dashed;color:var(--co-ink-3);cursor:default}
+/* ── chips de filtro ── */
+.co-lbl{margin:0 0 6px;font-size:11px;font-weight:800;letter-spacing:0.07em;text-transform:uppercase;color:var(--co-ink-3)}
+.co-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.co-chip{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:6px 14px;border:2px solid var(--co-navy);border-radius:18px;background:transparent;color:var(--co-ink);font-size:13px;font-weight:700;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.co-chip[aria-pressed="true"]{background:var(--co-navy);color:#fff}
+.co-chip i{width:10px;height:10px;border-radius:50%;background:var(--c,#999);border:1.5px solid #fff;box-shadow:0 0 0 1px rgba(27,39,67,0.35)}
+/* ── recuadros de resumen ── */
+.co-statrow{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:0 0 12px}
+@media(min-width:520px){.co-statrow{grid-template-columns:repeat(4,1fr)}}
+.co-stat{padding:12px 10px;border:1px solid var(--co-hair);border-radius:14px;background:var(--co-card);text-align:center;box-shadow:0 2px 8px rgba(27,39,67,0.08)}
+.co-stat-v{font-family:'Bebas Neue',sans-serif;font-size:30px;line-height:1;color:var(--co-ink)}
+.co-stat-l{margin-top:4px;font-size:11px;font-weight:800;letter-spacing:0.05em;text-transform:uppercase;color:var(--co-ink-3)}
+.co-stat-s{margin-top:2px;font-size:11px;color:var(--co-ink-3);overflow-wrap:anywhere}
+/* ── tarjetas ── */
+.co-card{margin:0 0 12px;padding:14px;border:1px solid var(--co-hair);border-radius:16px;background:var(--co-card);box-shadow:0 2px 8px rgba(27,39,67,0.08)}
+.co-card-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:0 0 6px}
+.co-card-t{font-size:15px;font-weight:800;font-style:italic;color:var(--co-ink)}
+.co-delta{font-size:13px;font-weight:700}
+.co-chart svg{display:block;width:100%;height:auto;overflow:visible}
+.co-chart .ax{font-size:10px;fill:rgba(27,39,67,0.7)}
+.co-legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;justify-content:center}
+.co-lg{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--co-ink-2)}
+.co-lg i{width:14px;height:4px;border-radius:2px;background:var(--c,#999)}
+.co-lg b{color:var(--co-ink)}
+.co-up{color:var(--co-up)}.co-dn{color:var(--co-down)}
+.co-hd{margin:16px 0 10px;padding-top:12px;border-top:3px dotted var(--co-dotted);font-size:20px;font-style:italic;font-weight:600;color:var(--co-ink)}
+.co-hd-row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.co-sort{display:inline-flex;gap:4px}
+.co-sort button{min-height:32px;padding:4px 12px;border:1.5px solid var(--co-navy);border-radius:14px;background:transparent;color:var(--co-ink);font-size:12px;font-weight:700;cursor:pointer}
+.co-sort button[aria-pressed="true"]{background:var(--co-navy);color:#fff}
+.co-note{margin:0 0 10px;padding:10px 12px;border-radius:12px;font-size:13px;line-height:1.45;color:var(--co-ink-2);background:#fdf3dd;border:1.5px solid #e0b25a}
+.co-note.err{background:#fde8e6;border-color:#d9604a}
+.co-sheet-panel .co-note{background:rgba(245,192,106,0.16);border-color:#e0b25a;color:var(--co-ink)}
+.co-sheet-panel .co-note.err{background:rgba(255,143,143,0.14);border-color:#ff8f8f}
+.co-hint{margin:-2px 0 10px;font-size:12px;line-height:1.4;color:var(--co-ink-3)}
+.co-empty{padding:22px 14px;border:1.5px dashed var(--co-line);border-radius:16px;text-align:center;font-size:14px;line-height:1.45;color:var(--co-ink-2);margin:0 0 12px}
+.co-skel{height:62px;margin:0 0 8px;border-radius:14px;background:linear-gradient(90deg,#eceef3,#f6f7fa,#eceef3);background-size:200% 100%;animation:coSk 1.2s infinite linear}
+@keyframes coSk{from{background-position:0 0}to{background-position:-200% 0}}
+/* ── lista de arqueros ── */
+.co-list{display:grid;gap:8px;margin:0 0 12px}
+.co-row{display:grid;grid-template-columns:38px 1fr auto;align-items:center;gap:10px;width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid var(--co-hair);border-radius:14px;background:var(--co-card);text-align:left;color:var(--co-ink);cursor:pointer;box-shadow:0 2px 6px rgba(27,39,67,0.07)}
+.co-rank{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue',sans-serif;font-size:17px;background:#eef0f5;color:var(--co-ink);border:1.5px solid rgba(27,39,67,0.3)}
+.co-rank.r1{background:#f5c06a;border-color:#b7791a}.co-rank.r2{background:#d9dee8;border-color:#7d8798}.co-rank.r3{background:#e9c9a4;border-color:#a07a45}
+.co-nm{font-size:14px;font-weight:700;display:flex;align-items:center;gap:6px;flex-wrap:wrap;overflow-wrap:anywhere}
+.co-meta{margin-top:1px;font-size:12px;color:var(--co-ink-3);overflow-wrap:anywhere}
+.co-bow{display:inline-block;padding:1px 8px;border-radius:10px;font-size:11px;font-weight:800;color:#fff;background:#182440}
+.co-bow.recurvo{background:#b23a2a}.co-bow.compuesto{background:#182440}.co-bow.barebow{background:#236670}.co-bow.tradicional{background:#7a5d30}
+.co-me{font-size:11px;font-weight:800;color:var(--co-ink-3)}
+.co-nums{display:flex;gap:12px;text-align:right}
+.co-num{min-width:44px}
+.co-num b{display:block;font-family:'Bebas Neue',sans-serif;font-size:21px;line-height:1.05;color:var(--co-ink)}
+.co-num span{font-size:10px;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;color:var(--co-ink-3)}
+@media(max-width:420px){.co-row{grid-template-columns:38px 1fr}.co-nums{grid-column:1/-1;justify-content:space-between;text-align:left;padding-top:4px;border-top:1px solid var(--co-hair)}}
+/* ── entrenamientos ── */
+.co-week{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 12px;padding:6px;border:1px solid var(--co-hair);border-radius:14px;background:var(--co-card)}
+.co-wk{width:44px;height:44px;border:none;border-radius:10px;background:transparent;color:var(--co-ink);font-size:24px;cursor:pointer}
+.co-wk:disabled{opacity:0.3;cursor:default}
+.co-wk-t{text-align:center;font-size:14px;font-weight:800;color:var(--co-ink)}
+.co-wk-t small{display:block;font-size:12px;font-weight:600;color:var(--co-ink-3)}
+.co-trrow{display:grid;grid-template-columns:38px 1fr 16px;align-items:center;gap:10px;width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid var(--co-hair);border-left:5px solid var(--st,#9aa3b5);border-radius:14px;background:var(--co-card);text-align:left;color:var(--co-ink);cursor:pointer;box-shadow:0 2px 6px rgba(27,39,67,0.07)}
+.co-av{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue',sans-serif;font-size:15px;background:#eef0f5;color:var(--co-ink);border:1.5px solid rgba(27,39,67,0.3)}
+.co-st{margin-top:1px;font-size:12px;font-weight:700;color:var(--stt,#556078)}
+.co-chev{font-size:18px;color:var(--co-ink-3)}
+/* ── ventanas desde abajo ── */
+.co-sheet{position:fixed;inset:0;z-index:410;background:rgba(0,0,0,0.6);display:none}
+.co-sheet.open{display:block}
+.co-sheet-panel{--co-ink:#f2f2f2;--co-ink-2:rgba(255,255,255,0.84);--co-ink-3:rgba(255,255,255,0.7);--co-hair:rgba(255,255,255,0.18);--co-line:rgba(255,255,255,0.42);--co-card:rgba(255,255,255,0.06);--co-field:#2b2b2b;--co-field-line:rgba(255,255,255,0.6);--co-down:#ff8f8f;--co-up:#5dcaa5;color:var(--co-ink);position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:100%;max-width:680px;box-sizing:border-box;max-height:92vh;overflow-y:auto;overscroll-behavior:contain;background:#1c1c1c;border-radius:20px 20px 0 0;padding:16px 16px calc(20px + env(safe-area-inset-bottom,0px));animation:coUp .18s ease-out}
+@keyframes coUp{from{transform:translate(-50%,24px);opacity:0}to{transform:translate(-50%,0);opacity:1}}
+.co-sheet-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:12px}
+.co-sheet-sub{font-size:12px;color:var(--co-ink-3);margin-bottom:2px;overflow-wrap:anywhere}
+.co-sheet-t{font-size:20px;font-style:italic;font-weight:600;color:var(--co-ink);overflow-wrap:anywhere}
+.co-x{flex:none;width:36px;height:36px;border-radius:50%;border:1px solid var(--co-line);background:transparent;color:var(--co-ink);font-size:16px;line-height:1;cursor:pointer}
+.co-sheet-panel .co-chip{border-color:rgba(255,255,255,0.7);color:var(--co-ink)}
+.co-sheet-panel .co-chip[aria-pressed="true"]{background:#fffffc;color:#182440;border-color:#000}
+.co-sheet-panel .co-stat{box-shadow:none}
+.co-sheet-panel .co-chart .ax{fill:rgba(255,255,255,0.72)}
+.co-sheet-panel .co-btn-s{color:var(--co-ink)}
+.co-field{margin-bottom:14px}
+.co-label{display:block;margin:0 0 6px;font-size:13px;font-weight:700;color:var(--co-ink-2)}
+.co-select{width:100%;box-sizing:border-box;padding:11px 12px;border:2px solid var(--co-field-line);border-radius:12px;background:var(--co-field);color:var(--co-ink);font-size:15px}
+.co-select:focus{outline:none;border-color:#fff;box-shadow:0 0 0 3px rgba(245,192,106,0.7)}
+.co-two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.co-ses{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--co-hair)}
+.co-ses:last-child{border-bottom:none}
+.co-ses-t{font-size:13px;font-weight:700;color:var(--co-ink);display:flex;align-items:center;gap:6px;flex-wrap:wrap;overflow-wrap:anywhere}
+.co-ses-s{margin-top:1px;font-size:12px;color:var(--co-ink-3);overflow-wrap:anywhere}
+.co-ses-n{text-align:right;flex:none}
+.co-ses-n b{display:block;font-family:'Bebas Neue',sans-serif;font-size:21px;line-height:1.05;color:var(--co-ink)}
+.co-ses-n span{font-size:11px;color:var(--co-ink-3)}
+.co-tag{display:inline-block;padding:1px 8px;border-radius:9px;font-size:11px;font-weight:800;background:rgba(255,255,255,0.14);color:var(--co-ink);border:1px solid rgba(255,255,255,0.3)}
+.co-eq{margin:0 0 8px;padding:10px 12px;border:1px solid var(--co-hair);border-radius:12px;background:var(--co-card)}
+.co-eq-h{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:14px;font-weight:700;color:var(--co-ink);overflow-wrap:anywhere}
+.co-eq-d{font-size:12px;color:var(--co-ink-3);font-weight:400;white-space:nowrap}
+.co-eq-f{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:6px;font-size:12px;color:var(--co-ink-3)}
+.co-eq-f b{color:var(--co-ink);font-weight:700}
+.co-eq-n{margin-top:6px;font-size:12px;font-style:italic;color:var(--co-ink-3);overflow-wrap:anywhere}
+.co-adj{display:flex;gap:8px;padding:6px 0;font-size:13px;color:var(--co-ink-2);border-bottom:1px solid var(--co-hair)}
+.co-adj:last-child{border-bottom:none}
+.co-adj b{color:#c9b8ff;white-space:nowrap}
+/* ── aviso ── */
+.co-toast{position:fixed;bottom:84px;left:50%;transform:translateX(-50%) translateY(70px);opacity:0;visibility:hidden;max-width:calc(100% - 32px);box-sizing:border-box;padding:11px 18px;border-radius:14px;background:#182440;border:2px solid #fffffc;color:#fff;font-size:14px;font-weight:700;text-align:center;z-index:5000;transition:transform .25s ease,opacity .25s ease,visibility .25s;pointer-events:none}
+.co-toast.show{transform:translateX(-50%) translateY(0);opacity:1;visibility:visible}
+.co-toast.err{border-color:#ff8f8f;color:#ff8f8f}
 </style>
 
-<div class="co-wrap">
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <!-- Arte del banner del Coach (mismo estilo que Competencias). El sprite vive aquí para que esta pestaña no dependa de otra. -->
+  <defs><linearGradient id="coGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset=".5" stop-color="#f5c06a"/><stop offset="1" stop-color="#d98e1f"/></linearGradient></defs>
+  <symbol id="co-art-target" viewBox="0 0 100 100"><polygon points="50.0,3.0 59.8,13.3 73.5,9.3 76.9,23.1 90.7,26.5 86.7,40.2 97.0,50.0 86.7,59.8 90.7,73.5 76.9,76.9 73.5,90.7 59.8,86.7 50.0,97.0 40.2,86.7 26.5,90.7 23.1,76.9 9.3,73.5 13.3,59.8 3.0,50.0 13.3,40.2 9.3,26.5 23.1,23.1 26.5,9.3 40.2,13.3" fill="#182440" stroke="#fff" stroke-opacity=".55" stroke-width="1"/><circle cx="50.0" cy="4.0" r="1.7" fill="#fff"/><circle cx="73.0" cy="10.2" r="1.7" fill="#fff"/><circle cx="89.8" cy="27.0" r="1.7" fill="#fff"/><circle cx="96.0" cy="50.0" r="1.7" fill="#fff"/><circle cx="89.8" cy="73.0" r="1.7" fill="#fff"/><circle cx="73.0" cy="89.8" r="1.7" fill="#fff"/><circle cx="50.0" cy="96.0" r="1.7" fill="#fff"/><circle cx="27.0" cy="89.8" r="1.7" fill="#fff"/><circle cx="10.2" cy="73.0" r="1.7" fill="#fff"/><circle cx="4.0" cy="50.0" r="1.7" fill="#fff"/><circle cx="10.2" cy="27.0" r="1.7" fill="#fff"/><circle cx="27.0" cy="10.2" r="1.7" fill="#fff"/>
+    <circle cx="46" cy="56" r="29" fill="#5ab4d6" stroke="#182440" stroke-width="1.2"/><circle cx="46" cy="56" r="19.5" fill="#e03030" stroke="#182440" stroke-width="1"/><circle cx="46" cy="56" r="10" fill="#e8c800" stroke="#182440" stroke-width="1"/><circle cx="46" cy="56" r="4" fill="none" stroke="#182440" stroke-width=".8"/>
+    <path d="M47 55L82 18" stroke="#182440" stroke-width="2.6" stroke-linecap="round"/><path d="M82 18l-9 .5m9-.5l-.5 9" stroke="#e03030" stroke-width="3" stroke-linecap="round"/><path d="M76 24l-9 .3m9-.3l-.3 9" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><path d="M18 21l2.1 2.9 2.9 2.1-2.9 2.1-2.1 2.9-2.1-2.9-2.9-2.1 2.9-2.1z" fill="#fff"/><path d="M84 58l1.7 2.3 2.3 1.7-2.3 1.7-1.7 2.3-1.7-2.3-2.3-1.7 2.3-1.7z" fill="#fff"/></symbol>
+</svg>
 
-  <!-- Sub-navegación -->
-  <div style="display:flex;gap:4px;margin-bottom:16px;background:rgba(255,255,255,0.04);border-radius:10px;padding:3px">
-    <button id="co-sub-stats" onclick="coSwitchSub('stats',this)"
-      style="flex:1;padding:8px;border-radius:8px;border:none;background:rgba(216,209,90,0.12);color:var(--yellow);font-weight:600;font-size:12px;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .15s">
-      📊 Estadísticas
-    </button>
-    <button id="co-sub-training" onclick="coSwitchSub('training',this)"
-      style="flex:1;padding:8px;border-radius:8px;border:none;background:transparent;color:var(--muted);font-weight:600;font-size:12px;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .15s">
-      📅 Entrenamientos
-    </button>
-  </div>
+<!-- Aviso -->
+<div class="co-toast" id="co-toast" role="status" aria-live="polite"></div>
 
-  <!-- Panel: Estadísticas -->
-  <div id="co-panel-stats">
+<div class="co-app">
 
-  <!-- Filtros -->
-  <div class="co-filters" style="grid-template-columns:1fr 1fr;">
-    <div>
-      <div class="co-filter-label">Club</div>
-      <select class="co-select" id="co-filter-club" onchange="coApplyFilters()">
-        <option value="">Todos los clubes</option>
-      </select>
-    </div>
-    <div>
-      <div class="co-filter-label">Género</div>
-      <select class="co-select" id="co-filter-gender" onchange="coApplyFilters()">
-        <option value="">Todos</option>
-        <option value="varonil">Varonil</option>
-        <option value="femenil">Femenil</option>
-      </select>
-    </div>
-    <div>
-      <div class="co-filter-label">Tipo de arco</div>
-      <select class="co-select" id="co-filter-bow" onchange="coApplyFilters()">
-        <option value="">Todos</option>
-        <option value="recurvo">Recurvo</option>
-        <option value="compuesto">Compuesto</option>
-        <option value="barebow">Bare bow</option>
-        <option value="tradicional">Tradicional</option>
-      </select>
-    </div>
-    <div>
-      <div class="co-filter-label">Categoría</div>
-      <select class="co-select" id="co-filter-cat" onchange="coApplyFilters()">
-        <option value="">Todas</option>
-        <option value="sub14">Sub 14</option>
-        <option value="sub16">Sub 16</option>
-        <option value="sub18">Sub 18</option>
-        <option value="sub21">Sub 21</option>
-        <option value="sub25">Sub 25</option>
-        <option value="mayores">Mayores</option>
-      </select>
-    </div>
-    <div>
-      <div class="co-filter-label">Estado</div>
-      <select class="co-select" id="co-filter-estado" onchange="coApplyFilters()">
-        <option value="">Todos</option>
-        <option>Aguascalientes</option><option>Baja California</option>
-        <option>Baja California Sur</option><option>Campeche</option>
-        <option>Chiapas</option><option>Chihuahua</option>
-        <option>Ciudad de México</option><option>Coahuila</option>
-        <option>Colima</option><option>Durango</option>
-        <option>Estado de México</option><option>Guanajuato</option>
-        <option>Guerrero</option><option>Hidalgo</option>
-        <option>Jalisco</option><option>Michoacán</option>
-        <option>Morelos</option><option>Nayarit</option>
-        <option>Nuevo León</option><option>Oaxaca</option>
-        <option>Puebla</option><option>Querétaro</option>
-        <option>Quintana Roo</option><option>San Luis Potosí</option>
-        <option>Sinaloa</option><option>Sonora</option>
-        <option>Tabasco</option><option>Tamaulipas</option>
-        <option>Tlaxcala</option><option>Veracruz</option>
-        <option>Yucatán</option><option>Zacatecas</option>
-      </select>
-    </div>
-  </div>
-
-  <!-- Stats resumen -->
-  <div class="co-stats-row">
-    <div class="co-stat-box">
-      <div class="co-stat-val" id="co-stat-total">—</div>
-      <div class="co-stat-lbl">Arqueros</div>
-    </div>
-    <div class="co-stat-box">
-      <div class="co-stat-val" id="co-stat-avg">—</div>
-      <div class="co-stat-lbl">Prom. score</div>
-    </div>
-    <div class="co-stat-box">
-      <div class="co-stat-val" id="co-stat-best">—</div>
-      <div class="co-stat-lbl">Mejor score</div>
-    </div>
-    <div class="co-stat-box">
-      <div class="co-stat-val" id="co-stat-sessions">—</div>
-      <div class="co-stat-lbl">Sesiones tot.</div>
-    </div>
-  </div>
-
-  <!-- Filtro de tiempo -->
-  <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px" id="co-time-filters">
-    <button class="co-tf-btn" onclick="coSetDays(15,this)">15d</button>
-    <button class="co-tf-btn" onclick="coSetDays(30,this)">30d</button>
-    <button class="co-tf-btn co-tf-act" onclick="coSetDays(90,this)">90d</button>
-    <button class="co-tf-btn" onclick="coSetDays(180,this)">180d</button>
-    <button class="co-tf-btn" onclick="coSetDays(360,this)">360d</button>
-    <button class="co-tf-btn" onclick="coSetDays(0,this)">Max</button>
-  </div>
-
-  <!-- Chips de modalidad -->
-  <div class="co-chip-label">Modalidad</div>
-  <div class="co-chip-group" id="co-disc-chips">
-    <button class="co-chip sel" data-disc="indoor" onclick="coToggleDisc('indoor',this)">🎯 Indoor</button>
-    <button class="co-chip sel" data-disc="outdoor" onclick="coToggleDisc('outdoor',this)">🏞 Outdoor</button>
-    <button class="co-chip sel" data-disc="field" onclick="coToggleDisc('field',this)">🌲 Field</button>
-    <button class="co-chip sel" data-disc="3d" onclick="coToggleDisc('3d',this)">🐗 3D</button>
-  </div>
-
-  <!-- Chips de fuente -->
-  <div class="co-chip-label">Fuente</div>
-  <div class="co-chip-group" id="co-source-chips" style="margin-bottom:12px">
-    <button class="co-chip sel" data-src="daily" onclick="coToggleSrc('daily',this)">📊 Práctica</button>
-    <button class="co-chip sel" data-src="liga" onclick="coToggleSrc('liga',this)">🏆 Liga</button>
-    <button class="co-chip sel" data-src="torneo" onclick="coToggleSrc('torneo',this)">⚔️ Torneo</button>
-  </div>
-
-  <!-- Gráfica de tendencia del club -->
-  <div style="background:var(--surface);border:0.5px solid var(--border2);border-radius:12px;padding:14px;margin-bottom:12px" id="co-trend-card">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-      <div style="font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,0.3)">Tendencia p/flecha — Club</div>
-      <span style="font-size:12px;font-weight:600" id="co-trend-delta"></span>
-    </div>
-    <canvas id="co-spark" height="90" style="width:100%;display:block"></canvas>
-    <div id="co-spark-legend" style="display:flex;flex-wrap:wrap;gap:10px;margin-top:8px;justify-content:center"></div>
-  </div>
-
-  <!-- Detail drawer (se abre al tocar arquero) -->
-  <div class="co-detail" id="co-detail"></div>
-
-  <!-- Tabla de arqueros -->
-  <div class="co-table" id="co-table">
-    <div class="co-loading">Cargando arqueros...</div>
-  </div>
-
-  </div><!-- end co-panel-stats -->
-
-  <!-- Panel: Entrenamientos -->
-  <div id="co-panel-training" style="display:none">
-
-    <!-- Filtros -->
-    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px">
-      <select id="co-tr-gender" onchange="coTrApplyFilter()" style="flex:1;min-width:90px;padding:7px 10px;border-radius:8px;border:0.5px solid rgba(255,255,255,0.1);background:#1a1a1a;color:var(--text);font-size:12px;font-family:'DM Sans',sans-serif">
-        <option value="">👤 Género</option>
-        <option value="varonil">Varonil</option>
-        <option value="femenil">Femenil</option>
-      </select>
-      <select id="co-tr-bow" onchange="coTrApplyFilter()" style="flex:1;min-width:90px;padding:7px 10px;border-radius:8px;border:0.5px solid rgba(255,255,255,0.1);background:#1a1a1a;color:var(--text);font-size:12px;font-family:'DM Sans',sans-serif">
-        <option value="">🏹 Modalidad</option>
-        <option value="compuesto">Compuesto</option>
-        <option value="recurvo">Recurvo</option>
-        <option value="barebow">Barebow</option>
-        <option value="tradicional">Tradicional</option>
-      </select>
-      <select id="co-tr-cat" onchange="coTrApplyFilter()" style="flex:1;min-width:90px;padding:7px 10px;border-radius:8px;border:0.5px solid rgba(255,255,255,0.1);background:#1a1a1a;color:var(--text);font-size:12px;font-family:'DM Sans',sans-serif">
-        <option value="">🎖 Categoría</option>
-        <option value="sub14">Sub 14</option>
-        <option value="sub16">Sub 16</option>
-        <option value="sub18">Sub 18</option>
-        <option value="sub21">Sub 21</option>
-        <option value="sub25">Sub 25</option>
-        <option value="mayores">Mayores</option>
-      </select>
-    </div>
-
-    <!-- Navegador de semana -->
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;padding:10px 14px;background:var(--surface);border:0.5px solid var(--border2);border-radius:10px">
-      <button onclick="coTrNavWeek(-1)" style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:18px;padding:0 6px">&#8249;</button>
-      <span style="font-size:13px;font-weight:600;color:var(--text)" id="co-tr-week-label">Esta semana</span>
-      <button onclick="coTrNavWeek(1)" id="co-tr-next-btn" style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:18px;padding:0 6px;opacity:0.2">&#8250;</button>
-    </div>
-
-    <!-- Stats del grupo -->
-    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px">
-      <div style="text-align:center;padding:12px 8px;border-radius:10px;background:var(--surface);border:0.5px solid var(--border2)">
-        <div style="font-family:'Bebas Neue',sans-serif;font-size:26px;color:#5dcaa5;line-height:1" id="co-tr-stat-asist">—</div>
-        <div style="font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-top:3px">Asistencia</div>
-      </div>
-      <div style="text-align:center;padding:12px 8px;border-radius:10px;background:var(--surface);border:0.5px solid var(--border2)">
-        <div style="font-family:'Bebas Neue',sans-serif;font-size:26px;color:#d8a05a;line-height:1" id="co-tr-stat-acts">—</div>
-        <div style="font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-top:3px">Actividades</div>
-      </div>
-      <div style="text-align:center;padding:12px 8px;border-radius:10px;background:var(--surface);border:0.5px solid var(--border2)">
-        <div style="font-family:'Bebas Neue',sans-serif;font-size:26px;color:#9a88dd;line-height:1" id="co-tr-stat-pct">—</div>
-        <div style="font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-top:3px">% Completado</div>
+  <!-- Contexto: club, arqueros y acciones -->
+  <div class="co-ban" id="co-ban">
+    <svg class="co-ban-mark" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44"/><circle cx="50" cy="50" r="30"/><circle cx="50" cy="50" r="16"/></svg>
+    <div class="co-ban-art"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#co-art-target"/></svg></div>
+    <div class="co-ban-body">
+      <span class="co-pill">Coach</span>
+      <div class="co-ban-t" id="co-ban-title">Mi club</div>
+      <div class="co-ban-s" id="co-ban-sub">Cargando…</div>
+      <div class="co-ban-actions">
+        <button type="button" class="co-btn-sm" id="co-btn-filters" onclick="coOpenSheet('co-sh-filters')">Filtros<span id="co-btn-filters-n"></span></button>
+        <button type="button" class="co-btn-sm ghost" id="co-btn-refresh" onclick="coLoad(true)">Actualizar</button>
       </div>
     </div>
+  </div>
 
-    <!-- Lista de atletas -->
-    <div id="co-tr-athletes-list">
-      <div style="text-align:center;padding:24px 0;font-size:12px;color:var(--muted)">Cargando atletas...</div>
+  <!-- Filtros activos -->
+  <div class="co-fchips" id="co-fchips" aria-label="Filtros activos"></div>
+
+  <!-- Sin acceso o con error -->
+  <div id="co-gate" hidden></div>
+
+  <div id="co-body">
+    <!-- Buscar y filtrar a la vista: con muchos atletas no se navega por una lista infinita -->
+    <div class="co-quick" id="co-quick">
+      <div class="co-searchbox">
+        <input type="search" id="co-q" class="co-search" placeholder="Buscar arquero por nombre" aria-label="Buscar arquero por nombre" autocomplete="off" maxlength="60" oninput="coOnSearch(this.value)">
+        <button type="button" class="co-q-x" id="co-q-clear" aria-label="Borrar búsqueda" hidden onclick="coClearSearch()">×</button>
+      </div>
+      <div class="co-lbl" id="co-qg-l">Género</div>
+      <div class="co-chips scroll" id="co-q-gender" role="group" aria-labelledby="co-qg-l"></div>
+      <div class="co-lbl" id="co-qc-l">Categoría</div>
+      <div class="co-chips scroll" id="co-q-cat" role="group" aria-labelledby="co-qc-l"></div>
+    </div>
+    <div class="co-seg" role="group" aria-label="Sección">
+      <button type="button" id="co-seg-stats" aria-pressed="true" onclick="coSwitchSub('stats')">Estadísticas</button>
+      <button type="button" id="co-seg-training" aria-pressed="false" onclick="coSwitchSub('training')">Entrenamientos</button>
     </div>
 
-  </div><!-- end co-panel-training -->
+    <!-- ══ Estadísticas ══ -->
+    <div id="co-panel-stats">
+      <div class="co-lbl" id="co-time-l">Periodo</div>
+      <div class="co-chips" id="co-time" role="group" aria-labelledby="co-time-l">
+        <button type="button" class="co-chip" data-days="15" aria-pressed="false" onclick="coSetDays(15)">15d</button>
+        <button type="button" class="co-chip" data-days="30" aria-pressed="false" onclick="coSetDays(30)">30d</button>
+        <button type="button" class="co-chip" data-days="90" aria-pressed="true" onclick="coSetDays(90)">90d</button>
+        <button type="button" class="co-chip" data-days="180" aria-pressed="false" onclick="coSetDays(180)">180d</button>
+        <button type="button" class="co-chip" data-days="360" aria-pressed="false" onclick="coSetDays(360)">360d</button>
+        <button type="button" class="co-chip" data-days="0" aria-pressed="false" onclick="coSetDays(0)">Todo</button>
+      </div>
+      <div class="co-lbl" id="co-disc-l">Modalidad</div>
+      <div class="co-chips" id="co-disc-chips" role="group" aria-labelledby="co-disc-l">
+        <button type="button" class="co-chip" data-disc="indoor" aria-pressed="true" style="--c:#c4332b" onclick="coToggleDisc('indoor')"><i></i>Indoor</button>
+        <button type="button" class="co-chip" data-disc="outdoor" aria-pressed="true" style="--c:#1f78a8" onclick="coToggleDisc('outdoor')"><i></i>Outdoor</button>
+        <button type="button" class="co-chip" data-disc="field" aria-pressed="true" style="--c:#7a7000" onclick="coToggleDisc('field')"><i></i>Field</button>
+        <button type="button" class="co-chip" data-disc="3d" aria-pressed="true" style="--c:#a8650c" onclick="coToggleDisc('3d')"><i></i>3D</button>
+      </div>
+      <div class="co-lbl" id="co-src-l">Fuente</div>
+      <div class="co-chips" id="co-src-chips" role="group" aria-labelledby="co-src-l">
+        <button type="button" class="co-chip" data-src="daily" aria-pressed="true" onclick="coToggleSrc('daily')">Sesión</button>
+        <button type="button" class="co-chip" data-src="liga" aria-pressed="true" onclick="coToggleSrc('liga')">Liga</button>
+        <button type="button" class="co-chip" data-src="torneo" aria-pressed="true" onclick="coToggleSrc('torneo')">Torneo</button>
+        <button type="button" class="co-chip" data-src="libre" aria-pressed="true" onclick="coToggleSrc('libre')">Entrenamiento libre</button>
+      </div>
 
-</div><!-- end co-wrap -->
+      <div id="co-note"></div>
 
-</div><!-- end tab-coach -->
+      <div class="co-statrow">
+        <div class="co-stat"><div class="co-stat-v" id="co-stat-total">—</div><div class="co-stat-l">Arqueros</div><div class="co-stat-s" id="co-stat-total-s"></div></div>
+        <div class="co-stat"><div class="co-stat-v" id="co-stat-avg">—</div><div class="co-stat-l">Prom. p/f</div><div class="co-stat-s" id="co-stat-avg-s"></div></div>
+        <div class="co-stat"><div class="co-stat-v" id="co-stat-best">—</div><div class="co-stat-l">Mejor p/f</div><div class="co-stat-s" id="co-stat-best-s"></div></div>
+        <div class="co-stat"><div class="co-stat-v" id="co-stat-sessions">—</div><div class="co-stat-l">Sesiones</div><div class="co-stat-s" id="co-stat-sessions-s"></div></div>
+      </div>
+
+      <div class="co-card" id="co-trend-card">
+        <div class="co-card-h"><div class="co-card-t">Tendencia en puntos por flecha</div><span class="co-delta" id="co-trend-delta"></span></div>
+        <div class="co-chart" id="co-chart"></div>
+        <div class="co-legend" id="co-legend"></div>
+      </div>
+
+      <div class="co-hd co-hd-row">
+        <span>Arqueros</span>
+        <div class="co-sort" id="co-sort" role="group" aria-label="Ordenar por">
+          <button type="button" data-sort="avg" aria-pressed="true" onclick="coSetSort('avg')">Prom.</button>
+          <button type="button" data-sort="best" aria-pressed="false" onclick="coSetSort('best')">Mejor</button>
+          <button type="button" data-sort="ses" aria-pressed="false" onclick="coSetSort('ses')">Ses.</button>
+        </div>
+      </div>
+      <div id="co-rankhint"></div>
+      <div class="co-list" id="co-list"><div class="co-skel"></div><div class="co-skel"></div><div class="co-skel"></div></div>
+      <div id="co-more-wrap" style="margin-bottom:12px"></div>
+    </div>
+
+    <!-- ══ Entrenamientos ══ -->
+    <div id="co-panel-training" hidden>
+      <div class="co-week">
+        <button type="button" class="co-wk" id="co-week-prev" onclick="coTrNavWeek(-1)" aria-label="Semana anterior">‹</button>
+        <div class="co-wk-t" id="co-week-label">Esta semana</div>
+        <button type="button" class="co-wk" id="co-week-next" onclick="coTrNavWeek(1)" aria-label="Semana siguiente" disabled>›</button>
+      </div>
+      <div class="co-statrow" style="grid-template-columns:repeat(3,1fr)">
+        <div class="co-stat"><div class="co-stat-v" id="co-tr-stat-asist">—</div><div class="co-stat-l">Con actividad</div><div class="co-stat-s" id="co-tr-stat-asist-s"></div></div>
+        <div class="co-stat"><div class="co-stat-v" id="co-tr-stat-sinplan">—</div><div class="co-stat-l">Sin plan</div><div class="co-stat-s" id="co-tr-stat-sinplan-s"></div></div>
+        <div class="co-stat"><div class="co-stat-v" id="co-tr-stat-pct">—</div><div class="co-stat-l">Completado</div><div class="co-stat-s" id="co-tr-stat-pct-s"></div></div>
+      </div>
+      <div id="co-tr-note"></div>
+      <div class="co-list" id="co-tr-list"></div>
+      <div id="co-tr-more-wrap" style="margin-bottom:12px"></div>
+    </div>
+  </div>
+
+</div><!-- end co-app -->
+
+<!-- ══ VENTANA: filtros ══ -->
+<div class="co-sheet" id="co-sh-filters" role="dialog" aria-modal="true" aria-labelledby="co-sh-filters-t" onclick="if(event.target===this)coCloseSheet('co-sh-filters')">
+  <div class="co-sheet-panel">
+    <div class="co-sheet-head">
+      <div><div class="co-sheet-sub">Se aplican a Estadísticas y a Entrenamientos</div><div class="co-sheet-t" id="co-sh-filters-t">Filtros</div></div>
+      <button type="button" class="co-x" onclick="coCloseSheet('co-sh-filters')" aria-label="Cerrar">✕</button>
+    </div>
+    <div class="co-field" id="co-f-club-wrap" hidden>
+      <label class="co-label" for="co-f-club">Club</label>
+      <select class="co-select" id="co-f-club"></select>
+    </div>
+    <div class="co-two">
+      <div class="co-field"><label class="co-label" for="co-f-gender">Género</label>
+        <select class="co-select" id="co-f-gender"><option value="">Todos</option><option value="varonil">Varonil</option><option value="femenil">Femenil</option></select></div>
+      <div class="co-field"><label class="co-label" for="co-f-bow">Tipo de arco</label>
+        <select class="co-select" id="co-f-bow"><option value="">Todos</option><option value="recurvo">Recurvo</option><option value="compuesto">Compuesto</option><option value="barebow">Bare bow</option><option value="tradicional">Tradicional</option></select></div>
+    </div>
+    <div class="co-two">
+      <div class="co-field"><label class="co-label" for="co-f-cat">Categoría</label>
+        <select class="co-select" id="co-f-cat"><option value="">Todas</option><option value="sub14">Sub 14</option><option value="sub16">Sub 16</option><option value="sub18">Sub 18</option><option value="sub21">Sub 21</option><option value="sub25">Sub 25</option><option value="mayores">Mayores</option></select></div>
+      <div class="co-field"><label class="co-label" for="co-f-estado">Estado</label>
+        <select class="co-select" id="co-f-estado"><option value="">Todos</option><option>Aguascalientes</option><option>Baja California</option><option>Baja California Sur</option><option>Campeche</option><option>Chiapas</option><option>Chihuahua</option><option>Ciudad de México</option><option>Coahuila</option><option>Colima</option><option>Durango</option><option>Estado de México</option><option>Guanajuato</option><option>Guerrero</option><option>Hidalgo</option><option>Jalisco</option><option>Michoacán</option><option>Morelos</option><option>Nayarit</option><option>Nuevo León</option><option>Oaxaca</option><option>Puebla</option><option>Querétaro</option><option>Quintana Roo</option><option>San Luis Potosí</option><option>Sinaloa</option><option>Sonora</option><option>Tabasco</option><option>Tamaulipas</option><option>Tlaxcala</option><option>Veracruz</option><option>Yucatán</option><option>Zacatecas</option></select></div>
+    </div>
+    <div class="co-two" style="margin-top:6px">
+      <button type="button" class="co-btn-s" id="co-f-clear" onclick="coClearFilters()">Limpiar</button>
+      <button type="button" class="co-btn-a" id="co-f-apply" onclick="coApplyFilters()">Aplicar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ VENTANA: detalle de un arquero ══ -->
+<div class="co-sheet" id="co-sh-archer" role="dialog" aria-modal="true" aria-label="Detalle del arquero" onclick="if(event.target===this)coCloseSheet('co-sh-archer')">
+  <div class="co-sheet-panel" id="co-sh-archer-c"></div>
+</div>
 
 <script>
 (function(){
 
 const SUPA = 'https://axaiyaflubssaghvhefe.supabase.co';
+const CO_PAGE = window._coPageSize || 1000;      // filas por página (PostgREST)
+const CO_CHUNK = window._coChunk || 40;          // ids por petición (la URL no crece sin límite)
+const CO_MAXPAGES = window._coMaxPages || 6;     // tope por consulta: si se alcanza, se avisa; nunca se trunca en silencio
+const CO_STALE_MS = 5 * 60 * 1000;
+const CO_LIST = window._coListPage || 25;       // filas visibles por tanda: con cientos de atletas la lista no es infinita
 
 const CAT_RANGES = [
   {key:'sub14',   label:'Sub 14',  min:0,  max:13},
@@ -15223,947 +15165,562 @@ const CAT_RANGES = [
   {key:'sub25',   label:'Sub 25',  min:21, max:24},
   {key:'mayores', label:'Mayores', min:25, max:999},
 ];
+const BOW_LABELS  = {recurvo:'Recurvo', compuesto:'Compuesto', barebow:'Bare bow', tradicional:'Tradicional'};
+const DISC_ORDER  = ['indoor','outdoor','field','3d'];
+const DISC_LABELS = {indoor:'Indoor', outdoor:'Outdoor', field:'Field', '3d':'3D'};
+const DISC_COLORS = {indoor:'#c4332b', outdoor:'#1f78a8', field:'#7a7000', '3d':'#a8650c'};   // legibles sobre blanco
+// Las mismas cuatro fuentes que la Bitácora (Sesión, Liga, Torneo y Entrenamiento libre). En `scores` se distinguen con setup_note.
+const SRC_LABELS  = {daily:'Sesión', liga:'Liga', torneo:'Torneo', libre:'Libre'};
+const SRC_ALL     = ['daily','liga','torneo','libre'];
+const srcOfScore  = s => s.setup_note==='torneo-externo' ? 'torneo' : s.setup_note==='entrenamiento-libre' ? 'libre' : 'daily';
 
-const BOW_COLORS = {
-  recurvo:   '#5dcaa5',
-  compuesto: '#d8d15a',
-  barebow:   '#9a88dd'
-};
-const BOW_LABELS = {
-  recurvo:'Recurvo', compuesto:'Compuesto', barebow:'Bare bow'
-};
-
-let coAllArchers  = [];
-let coAllScores   = {};
-let coRawScores   = {};
-let coFiltered    = [];
-let coDays        = 90;
-let coActiveDiscs = new Set(['indoor','outdoor','field','3d']);
-let coActiveSrcs  = new Set(['daily','liga','torneo']);
-// Filtros por atleta: userId → {discs: Set, srcs: Set}
-const coArcherFilters = {};
-
-window.coToggleDisc = function(disc, btn){
-  if(coActiveDiscs.has(disc)){
-    if(coActiveDiscs.size > 1) coActiveDiscs.delete(disc);
-    else return; // mínimo 1
-  } else {
-    coActiveDiscs.add(disc);
-  }
-  btn.classList.toggle('sel', coActiveDiscs.has(disc));
-  coDrawClubTrend();
+// ── Estado ───────────────────────────────────────────────
+const S = {
+  loaded:false, loading:false, at:0, gate:null, err:null, isCoach:false, clubs:[], coachUid:null,
+  archers:[], byUid:new Map(), failed:[], truncated:[],
+  f:{club:'', gender:'', bow:'', cat:'', estado:'', q:''},
+  pageN:{stats:CO_LIST, tr:CO_LIST},
+  days:90, discs:new Set(DISC_ORDER), srcs:new Set(SRC_ALL), sort:'avg',
+  sub:'stats', open:null, af:null, eq:{}, week:0, tr:{}, trLoading:false, trErr:null
 };
 
-window.coToggleSrc = function(src, btn){
-  if(coActiveSrcs.has(src)){
-    if(coActiveSrcs.size > 1) coActiveSrcs.delete(src);
-    else return;
-  } else {
-    coActiveSrcs.add(src);
-  }
-  // Color según fuente
-  
-  btn.classList.toggle('sel', coActiveSrcs.has(src));
-  coDrawClubTrend();
-  coRender();
-}; // default 90d
+// ── Utilidades ───────────────────────────────────────────
+// Todo texto que escribe un usuario (nombre, club, notas, etiquetas) se escapa antes de pintarlo: este panel lo ve un coach.
+const coEsc = s => String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $ = id => document.getElementById(id);
+function coLocalISO(d){ const p=n=>String(n).padStart(2,'0'); return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate()); }
+// 'YYYY-MM-DD' como fecha LOCAL; una marca de tiempo completa se deja como viene
+function coToDate(ts){ if(!ts) return null; if(/^\d{4}-\d{2}-\d{2}$/.test(ts)){ const [y,m,d]=ts.split('-').map(Number); return new Date(y,m-1,d); } const d=new Date(ts); return isNaN(d)?null:d; }
+function coAddDaysISO(iso,n){ const [y,m,d]=iso.split('-').map(Number); const t=new Date(Date.UTC(y,m-1,d+n)); return t.getUTCFullYear()+'-'+String(t.getUTCMonth()+1).padStart(2,'0')+'-'+String(t.getUTCDate()).padStart(2,'0'); }
+function coNormClub(s){ return String(s||'').trim().toLowerCase(); }     // igual que lower(btrim()) en las políticas del servidor
+function coNormDisc(d){ if(!d) return 'indoor'; const s=String(d).toLowerCase(); if(s.includes('3d')) return '3d'; if(s.includes('outdoor')) return 'outdoor'; if(s.includes('field')) return 'field'; return 'indoor'; }
+function coGetAge(birth){ const b=coToDate(birth); if(!b) return null; const t=new Date(); let a=t.getFullYear()-b.getFullYear(); const m=t.getMonth()-b.getMonth(); if(m<0||(m===0&&t.getDate()<b.getDate())) a--; return a; }
+function coGetCategory(age){ if(age===null) return null; return CAT_RANGES.find(c=>age>=c.min&&age<=c.max)||null; }
+const f2 = n => (n==null?'—':n.toFixed(2));
+function coInitials(name){ return String(name||'?').trim().split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase()||'?'; }
+function coAgo(ts){ const s=Math.round((Date.now()-ts)/1000); if(s<60) return 'hace un momento'; const m=Math.round(s/60); if(m<60) return 'hace '+m+' min'; return 'hace '+Math.round(m/60)+' h'; }
 
-window.coSetDays = function(days, btn){
-  coDays = days;
-  document.querySelectorAll('.co-tf-btn').forEach(b=>b.classList.remove('co-tf-act'));
-  if(btn) btn.classList.add('co-tf-act');
-  coDrawClubTrend();
-};
-let coOpenDetail  = null;
-
-// ── Helpers ──────────────────────────────────────────────
-function coGetAge(birthDate){
-  if(!birthDate) return null;
-  const today = new Date(), birth = new Date(birthDate);
-  let age = today.getFullYear() - birth.getFullYear();
-  const m = today.getMonth() - birth.getMonth();
-  if(m < 0 || (m === 0 && today.getDate() < birth.getDate())) age--;
-  return age;
-}
-function coGetCategory(age){
-  if(age === null) return null;
-  return CAT_RANGES.find(c => age >= c.min && age <= c.max) || null;
+// ── Sesión y permisos ────────────────────────────────────
+// El servidor decide con app_metadata (el usuario no puede editarla). El panel lee EXACTAMENTE lo mismo; user_metadata no cuenta.
+async function coSession(){ const r = await window._supabaseClient.auth.getSession(); return r.data && r.data.session; }
+function coClaims(session){
+  let app = {};
+  try{
+    const b = session.access_token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/');
+    const bytes = Uint8Array.from(atob(b), ch=>ch.charCodeAt(0));          // el token es UTF-8: sin decodificar, "Inalámbrica" no coincidiría con el club del perfil
+    app = JSON.parse(new TextDecoder().decode(bytes)).app_metadata || {};
+  }catch(e){ app = (session && session.user && session.user.app_metadata) || {}; }
+  const clubs = (Array.isArray(app.coach_clubs) ? app.coach_clubs : []).map(x=>String(x).trim()).filter(Boolean);
+  return {isCoach: app.is_coach===true || app.is_coach==='true', clubs};
 }
 
-async function coFetch(path){
-  const session = (await window._supabaseClient.auth.getSession()).data.session;
-  const res = await fetch(SUPA + path, {
-    headers:{
-      apikey: window._supabaseAnonKey || '',
-      Authorization: 'Bearer ' + (session?.access_token || '')
-    }
-  });
+// ── Red: token vigente en cada petición, errores que no se disfrazan de "vacío" ──
+async function coGet(path){
+  const s = await coSession();
+  if(!s){ const e=new Error('sin sesión'); e.status=401; throw e; }
+  const res = await fetch(SUPA+path, {headers:{apikey: window._supabaseAnonKey||'', Authorization:'Bearer '+s.access_token}});
+  if(!res.ok){ const e=new Error('HTTP '+res.status); e.status=res.status; throw e; }
   return res.json();
 }
-
-// ── Cargar datos ─────────────────────────────────────────
-async function coLoad(){
-  document.getElementById('co-table').innerHTML = '<div class="co-loading">Cargando arqueros...</div>';
-
-  try{
-    // Leer coach_clubs directo del JWT (más confiable que getUser())
-    let coachClubs = [];
-    try{
-      const payload = JSON.parse(atob(window._supabaseToken.split('.')[1]));
-      coachClubs = payload?.user_metadata?.coach_clubs || [];
-    } catch(e){ coachClubs = []; }
-
-    const clubFilter = document.getElementById('co-filter-club').value;
-    console.log('coLoad — coachClubs:', coachClubs, '| clubFilter:', clubFilter);
-
-    // Construir query — si tiene clubs asignados, filtrar por ellos
-    let profilesUrl = '/rest/v1/archer_profiles?select=*&order=display_name.asc&limit=200';
-    if(coachClubs.length && !clubFilter){
-      const clubsList = coachClubs.map(c=>`"${c}"`).join(',');
-      profilesUrl += `&club_name=in.(${clubsList})`;
-    } else if(clubFilter){
-      profilesUrl += `&club_name=in.("${clubFilter}")`;
-    }
-    console.log('profilesUrl:', profilesUrl);
-    const profiles = await coFetch(profilesUrl);
-    if(!Array.isArray(profiles) || !profiles.length){
-      coAllArchers = [];
-      coRender();
-      return;
-    }
-    coAllArchers = profiles;
-    const userIds = profiles.map(p=>p.user_id).join(',');
-
-    // 2. Cargar las 3 fuentes de scores en paralelo
-    const [dailyScores, leagueScores, tournamentPlayers] = await Promise.all([
-      // scores — día a día libre (tabla scores)
-      coFetch(`/rest/v1/scores?user_id=in.(${userIds})&select=user_id,total,mode,group_name,session_date&limit=2000`),
-      // league_round_scores — ligas
-      coFetch(`/rest/v1/league_round_scores?user_id=in.(${userIds})&select=user_id,score,submitted_at&limit=2000`),
-      // tournament_players — torneos (qualifying_score)
-      coFetch(`/rest/v1/tournament_players?user_id=in.(${userIds})&qualifying_score=not.is.null&select=user_id,qualifying_score,qualifying_at&limit=2000`)
-    ]);
-
-    // 3. Unificar en un mapa user_id → lista de scores
-    const scoreMap = {};
-    coRawScores = {};
-    const addScore = (uid, val, source, date, disc) => {
-      if(!uid || !val) return;
-      if(!scoreMap[uid]) scoreMap[uid] = [];
-      if(!coRawScores[uid]) coRawScores[uid] = [];
-      scoreMap[uid].push({val, source});
-      coRawScores[uid].push({val, source, date: date||null, disc: disc||'indoor'});
-    };
-
-    if(Array.isArray(dailyScores)){
-      dailyScores.forEach(s => addScore(s.user_id, s.total, 'daily', s.session_date, s.group_name||'indoor'));
-    }
-    if(Array.isArray(leagueScores)){
-      leagueScores.forEach(s => addScore(s.user_id, s.score, 'liga', s.submitted_at, 'indoor'));
-    }
-    if(Array.isArray(tournamentPlayers)){
-      tournamentPlayers.forEach(s => addScore(s.user_id, s.qualifying_score, 'torneo', s.qualifying_at, 'outdoor'));
-    }
-
-    // 4. Calcular estadísticas por arquero
-    coAllScores = {};
-    Object.entries(scoreMap).forEach(([uid, arr])=>{
-      const vals = arr.map(a=>a.val).filter(v=>v>0);
-      if(!vals.length) return;
-      const best = Math.max(...vals);
-      const avg  = Math.round(vals.reduce((a,b)=>a+b,0)/vals.length);
-      // Contar sesiones por fuente
-      const sources = {
-        daily:  arr.filter(a=>a.source==='daily').length,
-        liga:   arr.filter(a=>a.source==='liga').length,
-        torneo: arr.filter(a=>a.source==='torneo').length,
-      };
-      coAllScores[uid] = {best, avg, sessions: vals.length, sources};
-    });
-
-    // 5. Poblar filtro de clubes (solo si está vacío)
-    const clubs = [...new Set(profiles.map(p=>p.club_name).filter(Boolean))].sort();
-    const clubSel = document.getElementById('co-filter-club');
-    if(clubSel.options.length <= 1){
-      clubSel.innerHTML = '<option value="">Todos los clubes</option>' +
-        clubs.map(c=>`<option value="${c}">${c}</option>`).join('');
-    }
-
-    console.log('profiles cargados:', profiles.length, '| scores:', Object.keys(coAllScores).length);
-    coRender();
-
-  } catch(e){
-    console.error('coLoad error:', e);
-    document.getElementById('co-table').innerHTML = '<div class="co-empty"><div class="co-empty-icon">⚠️</div>Error cargando datos</div>';
+async function coGetAll(path, order){
+  const rows = [];
+  for(let p=0; p<CO_MAXPAGES; p++){
+    const part = await coGet(`${path}${path.includes('?')?'&':'?'}order=${order}&limit=${CO_PAGE}&offset=${p*CO_PAGE}`);
+    if(!Array.isArray(part)) throw new Error('respuesta inesperada');
+    rows.push(...part);
+    if(part.length < CO_PAGE) return {rows, truncated:false};
   }
+  return {rows, truncated:true};
+}
+async function coGetByIds(makePath, ids, order){
+  const safe = ids.filter(i=>/^[\w-]+$/.test(i));
+  const chunks = []; for(let i=0;i<safe.length;i+=CO_CHUNK) chunks.push(safe.slice(i,i+CO_CHUNK));
+  const parts = await Promise.all(chunks.map(c=>coGetAll(makePath(c.join(',')), order)));
+  return {rows: parts.flatMap(p=>p.rows), truncated: parts.some(p=>p.truncated)};
 }
 
-// ── Filtrar y renderizar ──────────────────────────────────
+// ── Carga ────────────────────────────────────────────────
+async function coLoad(force){
+  if(S.loading) return;
+  S.loading = true; S.gate = null; S.err = null; coRenderAll();
+  try{
+    const session = await coSession();
+    if(!session){ S.gate='nosession'; return; }
+    S.coachUid = (session.user && session.user.id) || window._supabaseUserId || null;
+    const cl = coClaims(session); S.isCoach = cl.isCoach; S.clubs = cl.clubs;
+    // Falla cerrado: sin rol de coach o sin clubes asignados no se pide nada.
+    if(!cl.isCoach){ S.gate='no-coach'; return; }
+    if(!cl.clubs.length){ S.gate='no-clubs'; return; }
+
+    const prof = await coGetAll('/rest/v1/archer_profiles?select=user_id,display_name,birth_date,estado,club_name,bow_type,gender,active_setup_id', 'display_name.asc');
+    // Aunque el servidor ya filtra por club, aquí también: si una política cambiara, el panel no mostraría arqueros de otros clubes.
+    const mine = new Set(cl.clubs.map(coNormClub));
+    S.archers = prof.rows.filter(p=>p.club_name && mine.has(coNormClub(p.club_name)));
+    const ids = S.archers.map(p=>p.user_id);
+
+    const SEL = 'user_id,total,mode,group_name,session_date,label,arrow_count,setup_note';
+    const res = await Promise.allSettled([
+      coGetByIds(l=>`/rest/v1/scores?user_id=in.(${l})&select=${SEL}`, ids, 'session_date.desc'),
+      coGetByIds(l=>`/rest/v1/league_round_scores?user_id=in.(${l})&select=user_id,score,submitted_at`, ids, 'submitted_at.desc'),
+      coGetByIds(l=>`/rest/v1/tournament_players?user_id=in.(${l})&qualifying_score=not.is.null&select=user_id,qualifying_score,qualifying_at`, ids, 'qualifying_at.desc')
+    ]);
+    const NAMES = ['Sesiones','Liga','Torneo']; S.failed = []; S.truncated = [];
+    const val = res.map((r,i)=>{ if(r.status==='fulfilled'){ if(r.value.truncated) S.truncated.push(NAMES[i]); return r.value.rows; } S.failed.push(NAMES[i]); return []; });
+    // Si TODO falló, no es "sin datos": es un error.
+    if(res.every(r=>r.status==='rejected')) throw res[0].reason;
+
+    const rows = [];
+    const push = (uid, total, src, ts, extra) => { total = Number(total); if(!uid || !(total>0)) return; const d = coToDate(ts); rows.push(Object.assign({uid, total, src, ts: ts||null, date: d, day: d?coLocalISO(d):null, arrows:null, disc:null, label:'', note:''}, extra)); };
+    val[0].forEach(s=>push(s.user_id, s.total, srcOfScore(s), s.session_date, {fromScores:true, arrows: Number(s.arrow_count)>0 ? Number(s.arrow_count) : null, disc: coNormDisc(s.group_name), label: s.label||s.mode||'—', note: (s.setup_note==='torneo-externo'||s.setup_note==='entrenamiento-libre') ? '' : (s.setup_note||'')}));
+    val[1].forEach(s=>push(s.user_id, s.score, 'liga', s.submitted_at, {label:'Liga'}));
+    val[2].forEach(s=>push(s.user_id, s.qualifying_score, 'torneo', s.qualifying_at, {label:'Torneo'}));
+    S.byUid = new Map();
+    rows.sort((a,b)=>(b.date?b.date.getTime():0)-(a.date?a.date.getTime():0)).forEach(r=>{ if(!S.byUid.has(r.uid)) S.byUid.set(r.uid,[]); S.byUid.get(r.uid).push(r); });
+    S.tr = {}; S.eq = {};
+    S.at = Date.now(); S.loaded = true;
+  }catch(e){
+    if(S.loaded){ S.gate = null; coToast('No se pudo actualizar. Se muestran los últimos datos.', false); }   // ya había datos: no se esconden
+    else { S.gate = 'error'; S.err = e; }
+  }finally{
+    S.loading = false; coRenderAll();
+  }
+}
+window.coLoad = coLoad; window._coReload = coLoad;
+
+// ── Filtros: un solo estado para todo el panel ──────────
+function coStrip(s){ return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(); }   // "lopez" encuentra "López"
+// skip: ignora un filtro (para contar cuántos arqueros tendría cada chip de género o categoría)
+function coFiltered(skip){
+  const toks = coStrip(S.f.q).split(/\s+/).filter(Boolean);
+  return S.archers.filter(p=>{
+    if(S.f.club && coNormClub(p.club_name)!==S.f.club) return false;
+    if(skip!=='gender' && S.f.gender && p.gender!==S.f.gender) return false;
+    if(S.f.bow && p.bow_type!==S.f.bow) return false;
+    if(S.f.estado && p.estado!==S.f.estado) return false;
+    if(skip!=='cat' && S.f.cat){ const c = coGetCategory(coGetAge(p.birth_date)); if(!c || c.key!==S.f.cat) return false; }
+    if(toks.length){ const nm = coStrip(p.display_name); if(!toks.every(t=>nm.includes(t))) return false; }
+    return true;
+  });
+}
+function coPass(r, f){
+  if(!f.srcs.has(r.src)) return false;
+  if(r.disc && !f.discs.has(r.disc)) return false;          // liga y torneo no traen modalidad: no se filtran por ella
+  if(f.days>0){ if(!r.date) return false; if(r.date.getTime() < Date.now()-f.days*864e5) return false; }
+  return true;
+}
+const coRowsOf = (uid, f) => (S.byUid.get(uid)||[]).filter(r=>coPass(r,f));
+const coGlobalF = () => ({days:S.days, discs:S.discs, srcs:S.srcs});
+
+// Puntos por flecha = Σ puntos / Σ flechas (promedio ponderado). Solo cuentan las sesiones con flechas registradas.
+function coAgg(rows){
+  let sess=rows.length, tot=0, arr=0, best=null, noArr=0; const bySrc={daily:0,liga:0,torneo:0,libre:0};
+  rows.forEach(r=>{ bySrc[r.src]++; if(r.arrows>0){ tot+=r.total; arr+=r.arrows; const pf=r.total/r.arrows; if(best===null||pf>best) best=pf; } else if(r.fromScores) noArr++; });   // solo las sesiones guardadas en `scores` deberían traer flechas; las rondas de liga y el clasificatorio de torneo no las traen por naturaleza
+  return {sess, avg: arr>0 ? tot/arr : null, best, noArr, bySrc};
+}
+function coLines(rows){
+  const g = {};
+  rows.forEach(r=>{ if(!(r.arrows>0) || !r.disc || !r.day) return; const d=(g[r.disc]=g[r.disc]||{}); const o=(d[r.day]=d[r.day]||{t:0,a:0}); o.t+=r.total; o.a+=r.arrows; });
+  return DISC_ORDER.filter(d=>g[d]).map(d=>({disc:d, label:DISC_LABELS[d], color:DISC_COLORS[d], pts:Object.keys(g[d]).sort().map(day=>({day, v:g[d][day].t/g[d][day].a}))}));
+}
+
+window.coSetDays = function(days){
+  S.days = days;
+  document.querySelectorAll('#co-time .co-chip').forEach(b=>b.setAttribute('aria-pressed', String(+b.dataset.days===days)));
+  coRenderStats();
+};
+window.coToggleDisc = function(d){
+  if(S.discs.has(d)){ if(S.discs.size>1) S.discs.delete(d); else return; } else S.discs.add(d);
+  document.querySelectorAll('#co-disc-chips .co-chip').forEach(b=>b.setAttribute('aria-pressed', String(S.discs.has(b.dataset.disc))));
+  coRenderStats();
+};
+window.coToggleSrc = function(s){
+  if(S.srcs.has(s)){ if(S.srcs.size>1) S.srcs.delete(s); else return; } else S.srcs.add(s);
+  document.querySelectorAll('#co-src-chips .co-chip').forEach(b=>b.setAttribute('aria-pressed', String(S.srcs.has(b.dataset.src))));
+  coRenderStats();
+};
+window.coSetSort = function(k){
+  S.sort = k; coResetPages();
+  document.querySelectorAll('#co-sort button').forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.sort===k)));
+  coRenderStats();
+};
+
+// Filtros de perfil (ventana)
+function coFillFilterSheet(){
+  const wrap = $('co-f-club-wrap'), sel = $('co-f-club');
+  wrap.hidden = S.clubs.length < 2;
+  sel.innerHTML = '<option value="">Todos mis clubes</option>' + S.clubs.map(c=>`<option value="${coEsc(coNormClub(c))}">${coEsc(c)}</option>`).join('');
+  sel.value = S.f.club;
+  $('co-f-gender').value = S.f.gender; $('co-f-bow').value = S.f.bow; $('co-f-cat').value = S.f.cat; $('co-f-estado').value = S.f.estado;
+}
+function coResetPages(){ S.pageN = {stats:CO_LIST, tr:CO_LIST}; }
 window.coApplyFilters = function(){
-  // Recargar con el nuevo filtro de club
-  coLoad();
+  S.f = Object.assign({}, S.f, {club: $('co-f-club').value||'', gender: $('co-f-gender').value, bow: $('co-f-bow').value, cat: $('co-f-cat').value, estado: $('co-f-estado').value});   // la búsqueda se conserva
+  coResetPages(); coCloseSheet('co-sh-filters'); coRenderAll();
 };
+window.coClearFilters = function(){ S.f = {club:'',gender:'',bow:'',cat:'',estado:'',q:''}; const q=$('co-q'); if(q) q.value=''; coResetPages(); coFillFilterSheet(); coRenderAll(); };
+// Género y categoría a la vista (son los mismos filtros de la ventana, no un estado aparte) + búsqueda por nombre
+window.coSetQuick = function(kind, val){ if(kind!=='gender' && kind!=='cat') return; S.f[kind] = val; coResetPages(); coRenderAll(); };
+window.coOnSearch = function(v){ S.f.q = String(v||'').slice(0,60); coResetPages(); coRenderAll(); };
+window.coClearSearch = function(){ const q=$('co-q'); if(q){ q.value=''; q.focus(); } coOnSearch(''); };
+window.coMore = function(which){ S.pageN[which] += CO_LIST; if(which==='stats') coRenderStats(); else coTrRender(); };
+function coRenderQuick(){
+  const gEl = $('co-q-gender'), cEl = $('co-q-cat'); if(!gEl || !cEl) return;
+  const gBase = coFiltered('gender'), cBase = coFiltered('cat');
+  const gN = v => gBase.filter(p=>p.gender===v).length;
+  const cN = k => cBase.filter(p=>{ const c = coGetCategory(coGetAge(p.birth_date)); return c && c.key===k; }).length;
+  const chip = (kind,val,label,n,on) => `<button type="button" class="co-chip" data-qk="${kind}" data-qv="${val}" aria-pressed="${on}"${(!on && n===0 && val!=='') ? ' disabled' : ''}>${label} <span class="co-n">${n}</span></button>`;
+  gEl.innerHTML = chip('gender','','Todos',gBase.length,!S.f.gender) + chip('gender','varonil','Varonil',gN('varonil'),S.f.gender==='varonil') + chip('gender','femenil','Femenil',gN('femenil'),S.f.gender==='femenil');
+  cEl.innerHTML = chip('cat','','Todas',cBase.length,!S.f.cat) + CAT_RANGES.map(c=>chip('cat',c.key,c.label,cN(c.key),S.f.cat===c.key)).join('');
+  $('co-q-clear').hidden = !S.f.q;
+}
+function coFilterLabels(){
+  const out = [], catLabel = (CAT_RANGES.find(c=>c.key===S.f.cat)||{}).label;
+  if(S.f.club){ const c = S.clubs.find(x=>coNormClub(x)===S.f.club); out.push(['club', c||S.f.club]); }
+  if(S.f.gender) out.push(['gender', S.f.gender==='varonil'?'Varonil':'Femenil']);
+  if(S.f.bow) out.push(['bow', BOW_LABELS[S.f.bow]||S.f.bow]);
+  if(S.f.cat) out.push(['cat', catLabel||S.f.cat]);
+  if(S.f.estado) out.push(['estado', S.f.estado]);
+  return out;
+}
 
-// ── Renderizar tabla ──────────────────────────────────────
-function coRender(){
-  const tableEl = document.getElementById('co-table');
-  const bow    = document.getElementById('co-filter-bow').value;
-  const cat    = document.getElementById('co-filter-cat').value;
-  const estado = document.getElementById('co-filter-estado').value;
-  const gender = document.getElementById('co-filter-gender').value;
+// ── Aviso y ventanas ─────────────────────────────────────
+function coToast(msg, ok){
+  const t = $('co-toast'); if(!t) return;
+  t.textContent = msg; t.className = 'co-toast show' + (ok===false?' err':''); clearTimeout(t._h); t._h = setTimeout(()=>{ t.className='co-toast'; }, 3200);
+}
+window.coOpenSheet = function(id){
+  if(id==='co-sh-filters') coFillFilterSheet();
+  const el = $(id); if(!el) return; el.classList.add('open');
+  const x = el.querySelector('.co-x'); if(x) setTimeout(()=>x.focus(), 30);
+};
+window.coCloseSheet = function(id){
+  const el = $(id); if(el) el.classList.remove('open');
+  if(id==='co-sh-archer') S.open = null;
+};
+document.addEventListener('keydown', function(e){
+  if(e.key!=='Escape') return;
+  document.querySelectorAll('.co-sheet.open').forEach(s=>coCloseSheet(s.id));
+});
 
-  coFiltered = coAllArchers.filter(p=>{
-    if(bow    && p.bow_type !== bow)    return false;
-    if(estado && p.estado   !== estado) return false;
-    if(gender && p.gender   !== gender) return false;
-    if(cat){
-      const age = coGetAge(p.birth_date);
-      const c   = coGetCategory(age);
-      if(!c || c.key !== cat) return false;
-    }
-    return true;
-  });
+// ── Render general ───────────────────────────────────────
+function coRenderAll(){
+  const gate = $('co-gate'), body = $('co-body');
+  const fl = coFilterLabels();
+  $('co-btn-filters-n').textContent = fl.length ? ' ('+fl.length+')' : '';
+  $('co-btn-filters').disabled = !!S.gate || !S.loaded; $('co-btn-refresh').disabled = S.loading;
+  $('co-fchips').innerHTML = S.gate ? '' : fl.map(([k,l])=>`<button type="button" class="co-fc" data-fk="${coEsc(k)}" aria-label="Quitar filtro ${coEsc(l)}">${coEsc(l)}</button>`).join('');
 
-  // Stats resumen — filtrados por fuente activa
-  const totSessions = coFiltered.reduce((a,p)=>{
-    const raw = coRawScores[p.user_id]||[];
-    return a + raw.filter(s=>coActiveSrcs.has(s.source)).length;
-  }, 0);
-  const allBest  = coFiltered.map(p=>{
-    const vals = (coRawScores[p.user_id]||[]).filter(s=>coActiveSrcs.has(s.source)).map(s=>s.val);
-    return vals.length ? Math.max(...vals) : null;
-  }).filter(Boolean);
-  const allAvg = coFiltered.map(p=>{
-    const vals = (coRawScores[p.user_id]||[]).filter(s=>coActiveSrcs.has(s.source)).map(s=>s.val);
-    return vals.length ? vals.reduce((a,b)=>a+b,0)/vals.length : null;
-  }).filter(Boolean);
-  const globalAvg  = allAvg.length  ? Math.round(allAvg.reduce((a,b)=>a+b,0)/allAvg.length) : null;
-  const globalBest = allBest.length ? Math.max(...allBest) : null;
+  // Banner
+  const title = S.f.club ? (S.clubs.find(x=>coNormClub(x)===S.f.club)||S.f.club) : (S.clubs.length===1 ? S.clubs[0] : (S.clubs.length ? S.clubs.length+' clubes' : 'Mi club'));
+  $('co-ban-title').textContent = title;
+  if(S.loading && !S.loaded) $('co-ban-sub').textContent = 'Cargando…';
+  else if(S.gate==='no-coach') $('co-ban-sub').textContent = 'Sin acceso';
+  else if(S.gate) $('co-ban-sub').textContent = 'No disponible';
+  else { const n = coFiltered().length, m = S.archers.length; $('co-ban-sub').textContent = (n===m ? n : n+' de '+m)+' arquero'+(m===1?'':'s')+(S.at?' · actualizado '+coAgo(S.at):''); }
 
-  document.getElementById('co-stat-total').textContent    = coFiltered.length;
-  document.getElementById('co-stat-avg').textContent      = globalAvg  ?? '—';
-  document.getElementById('co-stat-best').textContent     = globalBest ?? '—';
-  document.getElementById('co-stat-sessions').textContent = totSessions || '—';
-
-  if(!coFiltered.length){
-    tableEl.innerHTML = `<div class="co-empty">
-      <div class="co-empty-icon">🏹</div>
-      Sin arqueros con ese filtro
-    </div>`;
+  // Puerta
+  if(S.gate){
+    body.hidden = true; gate.hidden = false;
+    const G = {
+      'no-coach': ['Esta sección es solo para coaches', 'Tu cuenta no está marcada como coach. Si debería estarlo, pídele a quien administra la plataforma que la habilite.', false],
+      'no-clubs': ['Tu cuenta de coach no tiene clubes asignados', 'Sin un club asignado no hay arqueros que mostrar. Pídele a quien administra la plataforma que te asigne tu club.', false],
+      'nosession': ['Tu sesión expiró', 'Vuelve a iniciar sesión para ver tu club.', false],
+      'error': ['No se pudieron cargar los datos', 'Revisa tu conexión e inténtalo de nuevo'+(S.err&&S.err.status?' (código '+coEsc(S.err.status)+')':'')+'.', true]
+    }[S.gate];
+    gate.innerHTML = `<div class="co-empty"><strong>${coEsc(G[0])}</strong><br>${coEsc(G[1])}${G[2]?'<div style="margin-top:12px"><button type="button" class="co-btn-a" id="co-retry">Reintentar</button></div>':''}</div>`;
     return;
   }
+  gate.hidden = true; body.hidden = false;
+  coRenderQuick();
+  document.querySelectorAll('.co-seg button').forEach(b=>b.setAttribute('aria-pressed', String(b.id==='co-seg-'+S.sub)));
+  $('co-panel-stats').hidden = S.sub!=='stats'; $('co-panel-training').hidden = S.sub!=='training';
+  if(S.sub==='stats') coRenderStats(); else coTrRender();
+}
+window.coSwitchSub = function(sub){ S.sub = sub; coRenderAll(); if(sub==='training') coTrEnsure(); };
 
-  // Ordenar por mejor score desc
-  const sorted = [...coFiltered].sort((a,b)=>{
-    const sa = coAllScores[a.user_id]?.best || 0;
-    const sb = coAllScores[b.user_id]?.best || 0;
-    return sb - sa;
-  });
+// ── Estadísticas ─────────────────────────────────────────
+function coRenderStats(){
+  if(!S.loaded){ return; }
+  const g = coGlobalF(), arch = coFiltered();
+  const per = arch.map(p=>({p, a: coAgg(coRowsOf(p.user_id, g))}));
+  const withPF = per.filter(x=>x.a.avg!==null);
+  const avgClub = withPF.length ? withPF.reduce((s,x)=>s+x.a.avg,0)/withPF.length : null;
+  const bestX = withPF.reduce((m,x)=>(!m||x.a.best>m.a.best)?x:m, null);
+  const sessions = per.reduce((s,x)=>s+x.a.sess,0), noArr = per.reduce((s,x)=>s+x.a.noArr,0);
+  $('co-stat-total').textContent = arch.length;
+  $('co-stat-total-s').textContent = per.filter(x=>x.a.sess>0).length+' con sesiones';
+  $('co-stat-avg').textContent = f2(avgClub); $('co-stat-avg-s').textContent = withPF.length ? 'de '+withPF.length+' arquero'+(withPF.length===1?'':'s') : 'sin flechas registradas';
+  $('co-stat-best').textContent = f2(bestX&&bestX.a.best); $('co-stat-best-s').textContent = bestX ? (bestX.p.display_name||'Arquero') : '';
+  $('co-stat-sessions').textContent = sessions || '—';
+  $('co-stat-sessions-s').textContent = noArr ? noArr+' sin flechas registradas' : '';
 
-  const rows = sorted.map((p, i)=>{
-    const age  = coGetAge(p.birth_date);
-    const cat  = coGetCategory(age);
-    const sc   = coAllScores[p.user_id];
-    const bowColor = BOW_COLORS[p.bow_type] || 'rgba(255,255,255,0.3)';
-    const bowLabel = BOW_LABELS[p.bow_type] || '—';
-    const medal = i===0?'🥇':i===1?'🥈':i===2?'🥉':'';
+  // Avisos honestos: lo que falló o se truncó, y por qué hay sesiones que no entran al promedio
+  let note = '';
+  if(S.failed.length) note += `<div class="co-note err">No se pudo leer: ${coEsc(S.failed.join(', '))}. Las cifras no incluyen esas fuentes.</div>`;
+  if(S.truncated.length) note += `<div class="co-note">Hay muchas sesiones de ${coEsc(S.truncated.join(', '))}: se cargaron solo las más recientes, así que las cifras pueden estar incompletas.</div>`;
+  $('co-note').innerHTML = note;
 
-    return`<div class="co-row" onclick="coToggleDetail('${p.user_id}')">
-      <div>
-        <div class="co-archer-name">${medal} ${p.display_name||'—'}</div>
-        <div class="co-archer-meta">
-          ${p.club_name||'Sin club'}
-          ${cat ? ` · ${cat.label}` : ''}
-          ${age !== null ? ` · ${age} años` : ''}
-        </div>
-      </div>
-      <div>
-        <span class="co-pill" style="background:${bowColor}18;color:${bowColor};border:0.5px solid ${bowColor}44">
-          ${bowLabel}
-        </span>
-      </div>
-      <div class="co-num" style="color:#5dcaa5">${sc?.best ?? '—'}</div>
-      <div class="co-num" style="color:rgba(255,255,255,0.6)">${sc?.avg ?? '—'}</div>
-      <div class="co-num" style="color:rgba(255,255,255,0.4)">${sc?.sessions ?? 0}</div>
-    </div>`;
+  // Tendencia (puntos por flecha, por modalidad)
+  const lines = coLines(arch.flatMap(p=>coRowsOf(p.user_id, g)));
+  $('co-chart').innerHTML = coChartSVG(lines);
+  $('co-legend').innerHTML = lines.map(coLegendItem).join('');
+  const dEl = $('co-trend-delta');
+  if(lines.length===1 && lines[0].pts.length>1){ const d = lines[0].pts[lines[0].pts.length-1].v - lines[0].pts[0].v; dEl.textContent = d>0?'↑ +'+d.toFixed(2):d<0?'↓ '+d.toFixed(2):'→ estable'; dEl.className = 'co-delta '+(d>0?'co-up':d<0?'co-dn':''); }
+  else { dEl.textContent=''; dEl.className='co-delta'; }
+
+  // Lista
+  const oneDisc = S.discs.size===1 && S.sort!=='ses';
+  const key = x => S.sort==='best' ? x.a.best : S.sort==='ses' ? x.a.sess : x.a.avg;
+  const sorted = per.slice().sort((x,y)=>{ const kx=key(x), ky=key(y); if(kx==null&&ky==null) return (x.p.display_name||'').localeCompare(y.p.display_name||''); if(kx==null) return 1; if(ky==null) return -1; return ky-kx || (x.p.display_name||'').localeCompare(y.p.display_name||''); });
+  $('co-rankhint').innerHTML = (!oneDisc && S.sort!=='ses') ? '<div class="co-hint">Sin numerar: los puntos por flecha de modalidades distintas no se pueden comparar. Elige una modalidad para ver el ranking.</div>' : '';
+  const any = S.f.gender||S.f.bow||S.f.cat||S.f.estado||S.f.club||S.f.q;
+  if(!sorted.length){ $('co-list').innerHTML = '<div class="co-empty">Sin arqueros con esos filtros.'+(any?'<div style="margin-top:10px"><button type="button" class="co-btn-s" onclick="coClearFilters()">Quitar filtros</button></div>':'')+'</div>'; $('co-more-wrap').innerHTML=''; return; }
+  // El lugar se calcula sobre TODA la lista ordenada; solo se pintan las primeras tandas
+  const rankOf = new Map(); if(oneDisc){ let r = 0; sorted.forEach(x=>{ if(key(x)!=null) rankOf.set(x.p.user_id, ++r); }); }
+  const shown = sorted.slice(0, S.pageN.stats);
+  $('co-list').innerHTML = shown.map(x=>{
+    const p = x.p, age = coGetAge(p.birth_date), cat = coGetCategory(age), rk = rankOf.get(p.user_id);
+    const lead = rk ? `<span class="co-rank ${rk<=3?'r'+rk:''}" aria-label="Lugar ${rk}">${rk}</span>` : `<span class="co-av" aria-hidden="true">${coEsc(coInitials(p.display_name))}</span>`;
+    const me = p.user_id===S.coachUid ? ' <span class="co-me">(tú)</span>' : '';
+    const meta = [p.club_name||'Sin club', cat&&cat.label, age!==null&&age+' años'].filter(Boolean).join(' · ');
+    return `<button type="button" class="co-row" data-uid="${coEsc(p.user_id)}" aria-label="Ver detalle de ${coEsc(p.display_name||'arquero')}">
+      ${lead}
+      <span><span class="co-nm">${coEsc(p.display_name||'—')}${me} ${p.bow_type?`<span class="co-bow ${coEsc(p.bow_type)}">${coEsc(BOW_LABELS[p.bow_type]||p.bow_type)}</span>`:''}</span><span class="co-meta" style="display:block">${coEsc(meta)}</span></span>
+      <span class="co-nums"><span class="co-num"><b>${f2(x.a.avg)}</b><span>Prom.</span></span><span class="co-num"><b>${f2(x.a.best)}</b><span>Mejor</span></span><span class="co-num"><b>${x.a.sess}</b><span>Ses.</span></span></span>
+    </button>`;
   }).join('');
-
-  tableEl.innerHTML = `
-    <div class="co-table-head">
-      <div>Arquero</div>
-      <div>Arco</div>
-      <div style="text-align:right">Mejor</div>
-      <div style="text-align:right">Prom.</div>
-      <div style="text-align:right">Ses.</div>
-    </div>
-    ${rows}`;
-
-  // Dibujar gráfica de tendencia del club
-  setTimeout(coDrawClubTrend, 50);
+  $('co-more-wrap').innerHTML = sorted.length>shown.length ? `<button type="button" class="co-btn-s" id="co-more" onclick="coMore('stats')">Mostrar más (${sorted.length-shown.length})</button>` : '';
 }
 
-// ── Vista completa del atleta ─────────────────────────────
-window.coToggleDetail = function(userId){
-  const detail = document.getElementById('co-detail');
-  if(coOpenDetail === userId){
-    coOpenDetail = null;
-    detail.classList.remove('open');
-    detail.innerHTML = '';
-    return;
-  }
-  coOpenDetail = userId;
-  const p  = coAllArchers.find(a=>a.user_id===userId);
-  const sc = coAllScores[userId];
-  if(!p){ detail.classList.remove('open'); return; }
-
-  const age = coGetAge(p.birth_date);
-  const cat = coGetCategory(age);
-  const bowColor = CO_COLORS[p.bow_type] || 'rgba(255,255,255,0.3)';
-  const BOW_NAMES_LOCAL = {recurvo:'Recurvo',compuesto:'Compuesto',barebow:'Bare bow',tradicional:'Tradicional'};
-  const genderLabel = p.gender === 'varonil' ? '\u{1F468} Varonil' : p.gender === 'femenil' ? '\u{1F469} Femenil' : '\u2014';
-
-  // Inicializar filtros del atleta
-  if(!coArcherFilters[userId]){
-    coArcherFilters[userId] = {
-      discs: new Set(['indoor','outdoor','field','3d']),
-      srcs:  new Set(['daily','liga','torneo']),
-      days:  0
-    };
-  }
-
-  detail.innerHTML = `
-    <div style="position:relative;padding-top:4px">
-    <div style="position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,#d8d15a,#5dcaa5);border-radius:2px"></div>
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;margin-top:8px">
-      <div class="co-detail-title">${p.display_name || '\u2014'}</div>
-      <button onclick="coToggleDetail('${userId}')" style="background:none;border:none;color:rgba(255,255,255,0.3);font-size:18px;cursor:pointer">\u2715</button>
-    </div>
-
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:14px">
-      <div style="padding:10px;border-radius:8px;background:rgba(255,255,255,0.03);border:0.5px solid rgba(255,255,255,0.07)">
-        <div style="font-size:9px;color:rgba(255,255,255,0.3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px">Categor\u00eda</div>
-        <div style="font-size:13px;font-weight:600;color:#fff">${cat?.label||'\u2014'}</div>
-        <div style="font-size:10px;color:rgba(255,255,255,0.35)">${age!==null?age+' a\u00f1os':'\u2014'}</div>
-      </div>
-      <div style="padding:10px;border-radius:8px;background:rgba(255,255,255,0.03);border:0.5px solid rgba(255,255,255,0.07)">
-        <div style="font-size:9px;color:rgba(255,255,255,0.3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px">Arco</div>
-        <div style="font-size:13px;font-weight:600;color:${bowColor}">${BOW_NAMES_LOCAL[p.bow_type]||'\u2014'}</div>
-        <div style="font-size:10px;color:rgba(255,255,255,0.35)">${genderLabel}</div>
-      </div>
-      <div style="padding:10px;border-radius:8px;background:rgba(255,255,255,0.03);border:0.5px solid rgba(255,255,255,0.07)">
-        <div style="font-size:9px;color:rgba(255,255,255,0.3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px">Club</div>
-        <div style="font-size:13px;font-weight:600;color:#fff">${p.club_name||'\u2014'}</div>
-        <div style="font-size:10px;color:rgba(255,255,255,0.35)">${p.estado||'\u2014'}</div>
-      </div>
-      <div style="padding:10px;border-radius:8px;background:rgba(255,255,255,0.03);border:0.5px solid rgba(255,255,255,0.07)">
-        <div style="font-size:9px;color:rgba(255,255,255,0.3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px">Sesiones</div>
-        <div style="font-size:13px;font-weight:600;color:#fff">${sc?.sessions||0}</div>
-        <div style="font-size:10px;color:rgba(255,255,255,0.35)">${sc?.sources?.daily||0} bit\u00e1cora \u00b7 ${sc?.sources?.liga||0} liga \u00b7 ${sc?.sources?.torneo||0} torneo</div>
-      </div>
-    </div>
-
-    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:14px">
-      <div style="text-align:center;padding:10px;border-radius:8px;background:rgba(93,202,165,0.06);border:0.5px solid rgba(93,202,165,0.2)">
-        <div style="font-family:'Bebas Neue',sans-serif;font-size:28px;color:#5dcaa5;line-height:1">${sc?.best??'\u2014'}</div>
-        <div style="font-size:9px;color:rgba(255,255,255,0.35);text-transform:uppercase;letter-spacing:.06em">Mejor</div>
-      </div>
-      <div style="text-align:center;padding:10px;border-radius:8px;background:rgba(216,209,90,0.06);border:0.5px solid rgba(216,209,90,0.2)">
-        <div style="font-family:'Bebas Neue',sans-serif;font-size:28px;color:#d8d15a;line-height:1">${sc?.avg??'\u2014'}</div>
-        <div style="font-size:9px;color:rgba(255,255,255,0.35);text-transform:uppercase;letter-spacing:.06em">Promedio</div>
-      </div>
-      <div style="text-align:center;padding:10px;border-radius:8px;background:rgba(154,136,221,0.06);border:0.5px solid rgba(154,136,221,0.2)">
-        <div style="font-family:'Bebas Neue',sans-serif;font-size:28px;color:#9a88dd;line-height:1">${sc?.sessions??0}</div>
-        <div style="font-size:9px;color:rgba(255,255,255,0.35);text-transform:uppercase;letter-spacing:.06em">Sesiones</div>
-      </div>
-    </div>
-
-    <!-- Chips de tiempo del atleta -->
-    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px">
-      <button class="co-tf-btn" onclick="coSetArcherDays('${userId}',15,this)">15d</button>
-      <button class="co-tf-btn" onclick="coSetArcherDays('${userId}',30,this)">30d</button>
-      <button class="co-tf-btn" onclick="coSetArcherDays('${userId}',90,this)">90d</button>
-      <button class="co-tf-btn" onclick="coSetArcherDays('${userId}',180,this)">180d</button>
-      <button class="co-tf-btn" onclick="coSetArcherDays('${userId}',360,this)">360d</button>
-      <button class="co-tf-btn co-tf-act" onclick="coSetArcherDays('${userId}',0,this)">Max</button>
-    </div>
-
-    <!-- Chips modalidad del atleta -->
-    <div class="co-chip-label">Modalidad</div>
-    <div class="co-chip-group" style="margin-bottom:8px">
-      <button class="co-chip sel" onclick="coToggleArcherDisc('${userId}','indoor',this)">🎯 Indoor</button>
-      <button class="co-chip sel" onclick="coToggleArcherDisc('${userId}','outdoor',this)">🏞 Outdoor</button>
-      <button class="co-chip sel" onclick="coToggleArcherDisc('${userId}','field',this)">🌲 Field</button>
-      <button class="co-chip sel" onclick="coToggleArcherDisc('${userId}','3d',this)">🐗 3D</button>
-    </div>
-
-    <!-- Chips fuente del atleta -->
-    <div class="co-chip-label">Fuente</div>
-    <div class="co-chip-group" style="margin-bottom:14px">
-      <button class="co-chip sel" onclick="coToggleArcherSrc('${userId}','daily',this)">📊 Práctica</button>
-      <button class="co-chip sel" onclick="coToggleArcherSrc('${userId}','liga',this)">🏆 Liga</button>
-      <button class="co-chip sel" onclick="coToggleArcherSrc('${userId}','torneo',this)">⚔️ Torneo</button>
-    </div>
-
-    <div style="margin-bottom:14px">
-      <div style="font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,0.3);margin-bottom:8px">Tendencia p/flecha</div>
-      <canvas id="co-archer-spark-${userId}" height="80" style="width:100%;display:block"></canvas>
-      <div id="co-archer-legend-${userId}" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:6px;justify-content:center"></div>
-    </div>
-
-    <div style="margin-bottom:14px">
-      <div style="font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,0.3);margin-bottom:8px">\u00daltimas sesiones</div>
-      <div id="co-archer-sessions-${userId}">Cargando...</div>
-    </div>
-
-    <div>
-      <div style="font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,0.3);margin-bottom:8px">Equipo y ajustes</div>
-      <div id="co-archer-setups-${userId}">Cargando...</div>
-    </div>
-    </div>`;
-  detail.classList.add('open');
-  setTimeout(()=> detail.scrollIntoView({behavior:'smooth', block:'nearest'}), 100);
-  setTimeout(()=> coDrawArcherTrend(userId, `co-archer-spark-${userId}`, `co-archer-legend-${userId}`), 80);
-  coLoadArcherSessions(userId);
-  coLoadArcherSetups(userId);
-};
-
-// ── Toggle días del atleta ────────────────────────────────
-window.coSetArcherDays = function(userId, days, btn){
-  const f = coArcherFilters[userId];
-  if(!f) return;
-  f.days = days;
-  // Actualizar estado visual de chips de tiempo del atleta
-  const detail = document.getElementById('co-detail');
-  if(detail) detail.querySelectorAll('.co-tf-btn').forEach(b=>b.classList.remove('co-tf-act'));
-  if(btn) btn.classList.add('co-tf-act');
-  coLoadArcherSessions(userId);
-  coDrawArcherTrend(userId, 'co-archer-spark-'+userId, 'co-archer-legend-'+userId);
-};
-
-// ── Toggle chips del atleta ───────────────────────────────
-window.coToggleArcherDisc = function(userId, disc, btn){
-  const f = coArcherFilters[userId];
-  if(!f) return;
-  if(f.discs.has(disc)){
-    if(f.discs.size > 1) f.discs.delete(disc);
-    else return;
-  } else {
-    f.discs.add(disc);
-  }
-  btn.classList.toggle('sel', f.discs.has(disc));
-  coLoadArcherSessions(userId);
-  coDrawArcherTrend(userId, 'co-archer-spark-'+userId, 'co-archer-legend-'+userId);
-};
-
-window.coToggleArcherSrc = function(userId, src, btn){
-  const f = coArcherFilters[userId];
-  if(!f) return;
-  if(f.srcs.has(src)){
-    if(f.srcs.size > 1) f.srcs.delete(src);
-    else return;
-  } else {
-    f.srcs.add(src);
-  }
-  
-  btn.classList.toggle('sel', f.srcs.has(src));
-  coLoadArcherSessions(userId);
-  coDrawArcherTrend(userId, 'co-archer-spark-'+userId, 'co-archer-legend-'+userId);
-};// ── Cargar sesiones reales del atleta (con filtros) ───────
-function coLoadArcherSessions(userId){
-  const el = document.getElementById('co-archer-sessions-'+userId);
-  if(!el) return;
-  const f = coArcherFilters[userId] || {discs:new Set(['indoor','outdoor','field','3d']),srcs:new Set(['daily','liga','torneo']),days:0};
-  const cutoff = f.days > 0 ? new Date(Date.now() - f.days*24*60*60*1000) : null;
-  const DISC_COLORS = {indoor:'#e05555',outdoor:'#5ab4d6',field:'#d8d15a','3d':'#d8a05a'};
-  const SRC_COLORS  = {daily:'rgba(255,255,255,0.3)',liga:'#9a88dd',torneo:'#5dcaa5'};
-  const SUPA = 'https://axaiyaflubssaghvhefe.supabase.co';
-  const h = {apikey:window._supabaseAnonKey,Authorization:'Bearer '+window._supabaseToken};
-
-  const fetchDaily  = f.srcs.has('daily')  ? fetch(`${SUPA}/rest/v1/scores?user_id=eq.${userId}&order=session_date.desc&limit=200`,{headers:h}).then(r=>r.json()) : Promise.resolve([]);
-  const fetchLiga   = f.srcs.has('liga')   ? fetch(`${SUPA}/rest/v1/league_round_scores?user_id=eq.${userId}&order=submitted_at.desc&limit=50`,{headers:h}).then(r=>r.json()) : Promise.resolve([]);
-  const fetchTorneo = f.srcs.has('torneo') ? fetch(`${SUPA}/rest/v1/tournament_players?user_id=eq.${userId}&qualifying_score=not.is.null&select=qualifying_score,qualifying_at&limit=50`,{headers:h}).then(r=>r.json()) : Promise.resolve([]);
-
-  Promise.all([fetchDaily,fetchLiga,fetchTorneo]).then(function([daily,liga,torneo]){
-    let rows = [];
-    if(Array.isArray(daily)) daily.forEach(s=>{
-      if(!f.discs.has(s.group_name||'indoor')) return;
-      if(cutoff && new Date(s.session_date) < cutoff) return;
-      rows.push({label:s.label||s.mode||'—',date:s.session_date,total:s.total,arrows:s.arrow_count,disc:s.group_name||'indoor',note:s.setup_note,src:'daily',srcLabel:'Práctica'});
-    });
-    if(Array.isArray(liga)) liga.forEach(s=>{
-      if(cutoff && new Date(s.submitted_at) < cutoff) return;
-      rows.push({label:'Liga',date:s.submitted_at,total:s.score,arrows:null,disc:'indoor',note:null,src:'liga',srcLabel:'Liga'});
-    });
-    if(Array.isArray(torneo)) torneo.forEach(s=>{
-      if(cutoff && new Date(s.qualifying_at) < cutoff) return;
-      rows.push({label:'Torneo',date:s.qualifying_at,total:s.qualifying_score,arrows:null,disc:'outdoor',note:null,src:'torneo',srcLabel:'Torneo'});
-    });
-    rows.sort((a,b)=>new Date(b.date)-new Date(a.date));
-    rows = rows.slice(0,20);
-    if(!rows.length){ el.innerHTML='<div style="text-align:center;padding:12px;font-size:12px;color:rgba(255,255,255,0.3)">Sin sesiones con estos filtros</div>'; return; }
-    el.innerHTML = rows.map(s=>{
-      const d = new Date(s.date).toLocaleDateString('es-MX',{day:'numeric',month:'short',year:'numeric'});
-      const color = DISC_COLORS[s.disc]||'rgba(255,255,255,0.5)';
-      const srcColor = SRC_COLORS[s.src]||'rgba(255,255,255,0.25)';
-      const pf = s.arrows>0 ? (s.total/s.arrows).toFixed(1) : null;
-      return '<div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:0.5px solid rgba(255,255,255,0.05)">'
-        +'<div style="flex:1;min-width:0">'
-        +'<div style="font-size:12px;color:#fff;font-weight:500;display:flex;align-items:center;gap:6px;flex-wrap:wrap">'+s.label
-        +'<span style="font-size:9px;padding:1px 6px;border-radius:8px;background:'+srcColor+'22;color:'+srcColor+';border:0.5px solid '+srcColor+'44">'+s.srcLabel+'</span>'
-        +'</div>'
-        +'<div style="font-size:10px;color:rgba(255,255,255,0.35)">'+d+(s.note?'<span style="color:#9a88dd;font-style:italic"> · '+s.note+'</span>':'')+'</div>'
-        +'</div>'
-        +'<div style="text-align:right;flex-shrink:0;margin-left:10px">'
-        +'<div style="font-family:Bebas Neue,sans-serif;font-size:20px;color:'+color+'">'+s.total+'</div>'
-        +(pf?'<div style="font-size:10px;color:rgba(255,255,255,0.35)">'+pf+' p/f</div>':'')
-        +'</div></div>';
-    }).join('');
-  }).catch(()=>{ el.innerHTML='<div style="color:#e05555;font-size:12px;padding:8px">Error cargando sesiones</div>'; });
-}
-function coLoadArcherSetups(userId){
-  const el = document.getElementById('co-archer-setups-'+userId);
-  if(!el) return;
-  const SUPA='https://axaiyaflubssaghvhefe.supabase.co';
-  const h={apikey:window._supabaseAnonKey,Authorization:'Bearer '+window._supabaseToken};
-  const BOW_ICONS={recurvo:'\u{1F3F9}',compuesto:'\u{1F3AF}',barebow:'\u{1FA83}',tradicional:'\u{1FAB5}'};
-  const BOW_NAMES2={recurvo:'Recurvo',compuesto:'Compuesto',barebow:'Bare bow',tradicional:'Tradicional'};
-  Promise.all([
-    fetch(SUPA+'/rest/v1/archer_setups?user_id=eq.'+userId+'&order=active_from.desc&limit=5',{headers:h}).then(r=>r.json()),
-    fetch(SUPA+'/rest/v1/setup_adjustments?user_id=eq.'+userId+'&order=adjusted_at.desc&limit=10',{headers:h}).then(r=>r.json()),
-    fetch(SUPA+'/rest/v1/archer_profiles?user_id=eq.'+userId+'&select=active_setup_id',{headers:h}).then(r=>r.json())
-  ]).then(function(results){
-    const setups=results[0], adjs=results[1], prof=results[2];
-    const activeId=prof[0]?.active_setup_id;
-    if(!setups.length&&!adjs.length){ el.textContent='Sin equipo registrado'; return; }
-    let html='';
-    if(setups.length){
-      html+=setups.map(s=>{
-        const isActive=s.id===activeId;
-        const from=s.active_from?new Date(s.active_from).toLocaleDateString('es-MX',{month:'short',year:'numeric'}):'\u2014';
-        const until=s.active_until?new Date(s.active_until).toLocaleDateString('es-MX',{month:'short',year:'numeric'}):'hoy';
-
-        // Campos base — todos los tipos
-        const base=[];
-        if(s.draw_weight)  base.push({l:'Libras',   v:s.draw_weight+'#'});
-        if(s.arrow_length) base.push({l:'Flecha',   v:s.arrow_length+'"'});
-        if(s.point_weight) base.push({l:'Punta',    v:s.point_weight+'gr'});
-
-        // Campos por tipo de arco
-        const specific=[];
-        if(s.bow_type==='compuesto'){
-          if(s.ata)           specific.push({l:'ATA',        v:s.ata+'"'});
-          if(s.brace_height)  specific.push({l:'Brace H.',   v:s.brace_height+'"'});
-          if(s.letoff)        specific.push({l:'Let-off',    v:s.letoff+'%'});
-          if(s.loop_length)   specific.push({l:'Loop',       v:s.loop_length+'"'});
-          if(s.peep_height)   specific.push({l:'Peep',       v:s.peep_height+'"'});
-          if(s.nocking_point) specific.push({l:'Nocking pt.',v:s.nocking_point+'mm'});
-        }
-        if(s.bow_type==='recurvo'||s.bow_type==='tradicional'){
-          if(s.plunger_setting) specific.push({l:'Botón',       v:s.plunger_setting});
-          if(s.stabilizer)      specific.push({l:'Central',     v:s.stabilizer});
-          if(s.nocking_point)   specific.push({l:'Nocking pt.', v:s.nocking_point+'mm'});
-        }
-        if(s.bow_type==='barebow'){
-          if(s.bb_plunger)      specific.push({l:'Botón',        v:s.bb_plunger});
-          if(s.bb_arrow_weight) specific.push({l:'Peso flecha',  v:s.bb_arrow_weight+'gr'});
-          if(s.bb_total_weight) specific.push({l:'Peso total',   v:s.bb_total_weight+'kg'});
-          if(s.nocking_point)   specific.push({l:'Nocking pt.',  v:s.nocking_point+'mm'});
-        }
-
-        // Estabilizadores
-        let stabHtml='';
-        if(s.stabilizer_config){
-          try{
-            const sc=typeof s.stabilizer_config==='string'?JSON.parse(s.stabilizer_config):s.stabilizer_config;
-            const rows=[];
-            if(sc.center?.len||sc.center?.oz) rows.push('Central: '+( sc.center.len||'—')+'" · '+(sc.center.oz||'—')+'oz');
-            if(sc.lat1?.len||sc.lat1?.oz)     rows.push('Lat 1: '  +(sc.lat1.len  ||'—')+'" · '+(sc.lat1.oz  ||'—')+'oz');
-            if(sc.lat2?.len||sc.lat2?.oz)     rows.push('Lat 2: '  +(sc.lat2.len  ||'—')+'" · '+(sc.lat2.oz  ||'—')+'oz');
-            if(rows.length) stabHtml='<div style="font-size:10px;color:rgba(255,255,255,0.35);margin-top:5px;padding-top:5px;border-top:0.5px solid rgba(255,255,255,0.06)">'
-              +'<span style="color:rgba(255,255,255,0.2);text-transform:uppercase;letter-spacing:.05em;font-size:9px">Estab. </span>'
-              +rows.join(' · ')+'</div>';
-          }catch(e){}
-        }
-
-        const renderFields = (arr) => arr.length
-          ? '<div style="display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:5px">'
-            + arr.map(f=>'<span style="font-size:11px"><span style="color:rgba(255,255,255,0.3)">'+f.l+'</span> <span style="color:rgba(255,255,255,0.7);font-weight:500">'+f.v+'</span></span>').join('')
-            +'</div>' : '';
-
-        return '<div style="padding:10px;border-radius:8px;margin-bottom:6px;background:'+(isActive?'rgba(93,202,165,0.05)':'rgba(255,255,255,0.02)')+';border:0.5px solid '+(isActive?'rgba(93,202,165,0.25)':'rgba(255,255,255,0.07)')+';">'
-          +'<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:2px">'
-          +'<div style="font-size:12px;font-weight:600;color:#fff">'+(s.name||BOW_NAMES2[s.bow_type]||s.bow_type)+'</div>'
-          +'<div style="display:flex;align-items:center;gap:6px">'
-          +(isActive?'<span style="font-size:9px;padding:2px 7px;border-radius:10px;background:rgba(93,202,165,0.15);color:#5dcaa5;border:0.5px solid rgba(93,202,165,0.3);font-weight:700">\u2713 Activo</span>':'')
-          +'<span style="font-size:10px;color:rgba(255,255,255,0.3)">'+from+' \u2192 '+until+'</span>'
-          +'</div></div>'
-          + renderFields(base)
-          + renderFields(specific)
-          + stabHtml
-          +(s.notes?'<div style="font-size:10px;color:rgba(255,255,255,0.3);margin-top:4px;font-style:italic">'+s.notes+'</div>':'')
-          +'</div>';
-      }).join('');
-    }
-    if(adjs.length){
-      html+='<div style="font-size:9px;color:rgba(255,255,255,0.25);text-transform:uppercase;letter-spacing:.06em;margin-top:8px;margin-bottom:6px">Ajustes recientes</div>';
-      html+=adjs.map(a=>{
-        const d=new Date(a.adjusted_at).toLocaleDateString('es-MX',{day:'numeric',month:'short'});
-        return '<div style="display:flex;gap:8px;padding:5px 0;border-bottom:0.5px solid rgba(255,255,255,0.04);align-items:flex-start">'
-          +'<span style="font-size:10px;color:#9a88dd;white-space:nowrap;margin-top:1px">\u25c6 '+d+'</span>'
-          +'<span style="font-size:11px;color:rgba(255,255,255,0.6)">'+a.note+'</span>'
-          +'</div>';
-      }).join('');
-    }
-    el.innerHTML=html;
-  }).catch(()=>{ el.textContent='Error cargando equipo'; });
+function coLegendItem(l){
+  const last = l.pts[l.pts.length-1].v, d = l.pts.length>1 ? last - l.pts[0].v : null;
+  const dd = d==null ? '' : ` <span class="${d>0?'co-up':d<0?'co-dn':''}">${d>0?'↑ +':d<0?'↓ ':'→ '}${d===0?'estable':d.toFixed(2)}</span>`;
+  return `<span class="co-lg" style="--c:${l.color}"><i></i><b>${coEsc(l.label)}</b> ${last.toFixed(2)} p/f${dd}</span>`;
 }
 
-
-// ── Colores por disciplina ────────────────────────────────
-const CO_COLORS = {
-  '3d':     '#d8a05a',
-  outdoor:  '#5ab4d6',
-  indoor:   '#e05555',
-  field:    '#d8d15a',
-  liga:     '#9a88dd',
-  torneo:   '#5dcaa5',
-  daily:    '#d8d15a'
-};
-const CO_DISC_LABELS = {
-  '3d':'3D', outdoor:'Outdoor', indoor:'Indoor', field:'Field'
-};
-
-// ── Normalizar disciplina ─────────────────────────────────
-function coNormDisc(d){
-  if(!d) return 'indoor';
-  const s = d.toLowerCase();
-  if(s.includes('3d')) return '3d';
-  if(s.includes('outdoor')) return 'outdoor';
-  if(s.includes('field')) return 'field';
-  return 'indoor';
-}
-
-// ── Dibujar gráfica multi-línea por disciplina ────────────
-function coDrawSparkMulti(canvasId, legendId, lines){
-  const c = document.getElementById(canvasId);
-  if(!c) return;
-  const legendEl = document.getElementById(legendId);
-  const ctx = c.getContext('2d');
-  const W = c.offsetWidth || 400, H = 90;
-  c.width = W; c.height = H;
-  ctx.clearRect(0,0,W,H);
-
-  if(!lines || !lines.length){
-    ctx.strokeStyle='rgba(255,255,255,0.08)';
-    ctx.beginPath();ctx.moveTo(0,H/2);ctx.lineTo(W,H/2);ctx.stroke();
-    if(legendEl) legendEl.innerHTML='';
-    return;
-  }
-
-  const allVals = lines.flatMap(l=>l.avgs);
-  const mn = Math.min(...allVals)*0.97, mx = Math.max(...allVals)*1.03, r = mx-mn||1;
-
-  lines.forEach(line=>{
-    if(!line.avgs.length) return;
-    const pts = line.avgs.length===1
-      ? [{x:W/2, y:H-8-(line.avgs[0]-mn)/r*(H-20)}]
-      : line.avgs.map((v,i)=>({
-          x:i/(line.avgs.length-1)*(W-16)+8,
-          y:H-8-(v-mn)/r*(H-20)
-        }));
-
-    if(pts.length===1){
-      ctx.beginPath();ctx.arc(pts[0].x,pts[0].y,4,0,Math.PI*2);
-      ctx.fillStyle=line.color;ctx.fill();return;
-    }
-
-    ctx.beginPath();ctx.moveTo(pts[0].x,pts[0].y);
-    for(let i=1;i<pts.length;i++){
-      const mx2=(pts[i-1].x+pts[i].x)/2, my=(pts[i-1].y+pts[i].y)/2;
-      ctx.quadraticCurveTo(pts[i-1].x,pts[i-1].y,mx2,my);
-    }
-    ctx.lineTo(pts[pts.length-1].x,pts[pts.length-1].y);
-    ctx.strokeStyle=line.color;ctx.lineWidth=2;ctx.globalAlpha=0.85;ctx.stroke();ctx.globalAlpha=1;
-    const last=pts[pts.length-1];
-    ctx.beginPath();ctx.arc(last.x,last.y,3.5,0,Math.PI*2);
-    ctx.fillStyle=line.color;ctx.fill();
+// Gráfica SVG: nítida en cualquier pantalla, con eje en puntos por flecha y fechas reales
+function coChartSVG(lines){
+  const pts = lines.flatMap(l=>l.pts);
+  if(!pts.length) return '<div class="co-empty" style="margin:0">Aún no hay sesiones con flechas registradas en este periodo.</div>';
+  const W=360,H=170,L=38,R=14,T=12,B=26;
+  const times = pts.map(p=>coToDate(p.day).getTime()); const t0=Math.min(...times), t1=Math.max(...times);
+  let lo=Math.min(...pts.map(p=>p.v)), hi=Math.max(...pts.map(p=>p.v)); const pad=Math.max(0.15,(hi-lo)*0.2); lo=Math.max(0,lo-pad); hi=hi+pad;
+  const X = day => t1===t0 ? (L+(W-L-R)/2) : L+(coToDate(day).getTime()-t0)/(t1-t0)*(W-L-R);
+  const Y = v => T+(1-(v-lo)/(hi-lo))*(H-T-B);
+  const fmt = day => coToDate(day).toLocaleDateString('es-MX',{day:'numeric',month:'short'});
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Tendencia de puntos por flecha">`;
+  [lo,(lo+hi)/2,hi].forEach(v=>{ s += `<line x1="${L}" x2="${W-R}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" stroke="currentColor" stroke-opacity="0.16"/><text class="ax" x="${L-6}" y="${(Y(v)+4).toFixed(1)}" text-anchor="end">${v.toFixed(1)}</text>`; });
+  const dmin = new Date(t0), dmax = new Date(t1), dayMin = coLocalISO(dmin), dayMax = coLocalISO(dmax);
+  s += `<text class="ax" x="${L}" y="${H-6}" text-anchor="start">${fmt(dayMin)}</text>`;
+  if(t1!==t0) s += `<text class="ax" x="${W-R}" y="${H-6}" text-anchor="end">${fmt(dayMax)}</text>`;
+  lines.forEach(l=>{
+    if(l.pts.length>1) s += `<polyline fill="none" stroke="${l.color}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" points="${l.pts.map(p=>X(p.day).toFixed(1)+','+Y(p.v).toFixed(1)).join(' ')}"/>`;
+    l.pts.forEach(p=>{ s += `<circle class="pt" data-disc="${l.disc}" data-day="${p.day}" data-v="${p.v.toFixed(4)}" cx="${X(p.day).toFixed(1)}" cy="${Y(p.v).toFixed(1)}" r="3.6" fill="${l.color}" stroke="#fff" stroke-width="1.2"><title>${coEsc(l.label)} · ${fmt(p.day)} · ${p.v.toFixed(2)} p/f</title></circle>`; });
   });
-
-  if(legendEl){
-    legendEl.innerHTML = lines.map(l=>{
-      const last = l.avgs[l.avgs.length-1];
-      return`<span style="display:flex;align-items:center;gap:4px;font-size:11px;color:rgba(255,255,255,0.6)">
-        <span style="width:12px;height:3px;border-radius:2px;background:${l.color};display:inline-block"></span>
-        <span style="color:${l.color};font-weight:600">${l.label}</span>
-        <span>${last.toFixed(1)} p/f</span>
-      </span>`;
-    }).join('');
-  }
+  return s + '</svg>';
 }
 
-// ── Preparar líneas de tendencia para un conjunto de scores ─
-function coBuildTrendLines(rawList){
-  const cutoff = coDays > 0
-    ? new Date(Date.now() - coDays*24*60*60*1000)
-    : null;
-
-  const filtered = rawList.filter(s=>{
-    if(cutoff && s.date && new Date(s.date) < cutoff) return false;
-    if(!coActiveSrcs.has(s.source)) return false;
-    const disc = coNormDisc(s.disc);
-    if(!coActiveDiscs.has(disc)) return false;
-    return true;
-  });
-
-  const groups = {};
-  filtered.forEach(s=>{
-    const disc = coNormDisc(s.disc);
-    if(!groups[disc]) groups[disc]=[];
-    groups[disc].push({val:s.val, date:s.date||new Date().toISOString()});
-  });
-
-  return Object.entries(groups).map(([disc, pts])=>{
-    const byDate = {};
-    pts.forEach(p=>{
-      const day = p.date.slice(0,10);
-      if(!byDate[day]) byDate[day]=[];
-      byDate[day].push(p.val);
-    });
-    const sorted = Object.entries(byDate)
-      .sort(([a],[b])=>a.localeCompare(b))
-      .map(([,vals])=>vals.reduce((a,b)=>a+b,0)/vals.length);
-    return {
-      disc, label: CO_DISC_LABELS[disc]||disc,
-      color: CO_COLORS[disc]||'#fff',
-      avgs: sorted
-    };
-  }).filter(l=>l.avgs.length>=1);
+// ── Detalle de un arquero ────────────────────────────────
+window.coOpenArcher = function(uid){
+  const p = S.archers.find(a=>a.user_id===uid); if(!p) return;
+  S.open = uid; S.af = {days:S.days, discs:new Set(S.discs), srcs:new Set(S.srcs)};
+  coRenderArcher(); coOpenSheet('co-sh-archer'); coLoadEquip(uid);
+};
+window.coArcherSet = function(kind, val){
+  const f = S.af; if(!f) return;
+  if(kind==='days') f.days = +val;
+  if(kind==='disc'){ if(f.discs.has(val)){ if(f.discs.size>1) f.discs.delete(val); else return; } else f.discs.add(val); }
+  if(kind==='src'){ if(f.srcs.has(val)){ if(f.srcs.size>1) f.srcs.delete(val); else return; } else f.srcs.add(val); }
+  const panel = $('co-sh-archer-c'), top = panel.scrollTop; coRenderArcher(); panel.scrollTop = top;
+};
+function coRenderArcher(){
+  const uid = S.open, p = S.archers.find(a=>a.user_id===uid), f = S.af; if(!p||!f) return;
+  const age = coGetAge(p.birth_date), cat = coGetCategory(age);
+  const rows = coRowsOf(uid, f), a = coAgg(rows), lines = coLines(rows);
+  const chip = (attr, val, label, on, extra) => `<button type="button" class="co-chip" ${extra||''} aria-pressed="${on}" onclick="coArcherSet('${attr}','${val}')">${extra?'<i></i>':''}${label}</button>`;
+  const sess = rows.slice(0,20).map(r=>{
+    const d = r.date ? r.date.toLocaleDateString('es-MX',{day:'numeric',month:'short',year:'numeric'}) : 'Sin fecha';
+    const pf = r.arrows>0 ? (r.total/r.arrows).toFixed(2)+' p/f' : (r.fromScores ? 'sin flechas registradas' : '');
+    return `<div class="co-ses"><div><div class="co-ses-t">${coEsc(r.label)} <span class="co-tag">${coEsc(SRC_LABELS[r.src])}</span></div><div class="co-ses-s">${coEsc(d)}${r.note?' · <em>'+coEsc(r.note)+'</em>':''}</div></div><div class="co-ses-n"><b>${coEsc(r.total)}</b><span>${coEsc(pf)}</span></div></div>`;
+  }).join('') || '<div class="co-empty" style="margin:0">Sin sesiones con estos filtros.</div>';
+  $('co-sh-archer-c').innerHTML = `
+    <div class="co-sheet-head">
+      <div><div class="co-sheet-sub">${coEsc([p.club_name||'Sin club', cat&&cat.label, age!==null&&age+' años', p.estado].filter(Boolean).join(' · '))}</div><div class="co-sheet-t">${coEsc(p.display_name||'Arquero')}</div></div>
+      <button type="button" class="co-x" onclick="coCloseSheet('co-sh-archer')" aria-label="Cerrar">✕</button>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">${p.bow_type?`<span class="co-bow ${coEsc(p.bow_type)}">${coEsc(BOW_LABELS[p.bow_type]||p.bow_type)}</span>`:''}${p.gender?`<span class="co-tag">${p.gender==='varonil'?'Varonil':'Femenil'}</span>`:''}</div>
+    <div class="co-statrow" style="grid-template-columns:repeat(3,1fr)">
+      <div class="co-stat"><div class="co-stat-v">${f2(a.avg)}</div><div class="co-stat-l">Prom. p/f</div></div>
+      <div class="co-stat"><div class="co-stat-v">${f2(a.best)}</div><div class="co-stat-l">Mejor p/f</div></div>
+      <div class="co-stat"><div class="co-stat-v">${a.sess}</div><div class="co-stat-l">Sesiones</div><div class="co-stat-s">${a.bySrc.daily} sesión · ${a.bySrc.liga} liga · ${a.bySrc.torneo} torneo · ${a.bySrc.libre} libre</div></div>
+    </div>
+    ${a.noArr?`<div class="co-note">${a.noArr} sesión${a.noArr===1?'':'es'} sin flechas registradas: cuenta${a.noArr===1?'':'n'} como sesión, pero no entra${a.noArr===1?'':'n'} al promedio por flecha.</div>`:''}
+    <div class="co-lbl">Periodo</div><div class="co-chips">${[[15,'15d'],[30,'30d'],[90,'90d'],[180,'180d'],[360,'360d'],[0,'Todo']].map(([d,l])=>chip('days',d,l,f.days===d)).join('')}</div>
+    <div class="co-lbl">Modalidad</div><div class="co-chips">${DISC_ORDER.map(d=>chip('disc',d,DISC_LABELS[d],f.discs.has(d),`style="--c:${DISC_COLORS[d]}"`)).join('')}</div>
+    <div class="co-lbl">Fuente</div><div class="co-chips">${SRC_ALL.map(s=>chip('src',s,SRC_LABELS[s],f.srcs.has(s))).join('')}</div>
+    <div class="co-lbl">Tendencia en puntos por flecha</div>
+    <div class="co-chart" id="co-a-chart">${coChartSVG(lines)}</div><div class="co-legend">${lines.map(coLegendItem).join('')}</div>
+    <div class="co-lbl" style="margin-top:14px">Últimas sesiones</div>
+    <div>${sess}</div>
+    <div class="co-lbl" style="margin-top:14px">Equipo y ajustes</div>
+    <div id="co-eq"></div>
+    <div style="margin-top:14px"><button type="button" class="co-btn-s" data-plan="${coEsc(uid)}">Ver su plan semanal</button></div>`;
+  coRenderEquip(uid);
 }
 
-// ── Dibujar tendencia del club (todos los arqueros filtrados) ─
-function coDrawClubTrend(){
-  // Unir todos los raw scores de los arqueros filtrados
-  const allRaw = coFiltered.flatMap(p => coRawScores[p.user_id]||[]);
-  const lines = coBuildTrendLines(allRaw);
-
-  coDrawSparkMulti('co-spark', 'co-spark-legend', lines);
-
-  // Delta general
-  const deltaEl = document.getElementById('co-trend-delta');
-  if(deltaEl && lines.length){
-    const allAvgs = lines.flatMap(l=>l.avgs);
-    const diff = allAvgs[allAvgs.length-1] - allAvgs[0];
-    deltaEl.textContent = diff>0 ? `↑ +${diff.toFixed(2)} p/f` : diff<0 ? `↓ ${diff.toFixed(2)} p/f` : '→ estable';
-    deltaEl.style.color = diff>0?'#5dcaa5':diff<0?'#e05555':'rgba(255,255,255,0.4)';
-  }
-}
-
-// ── Dibujar tendencia individual del arquero ──────────────
-function coDrawArcherTrend(userId, canvasId, legendId){
-  const raw = coRawScores[userId]||[];
-  const f = coArcherFilters[userId];
-  const cutoff = f?.days > 0 ? new Date(Date.now() - f.days*24*60*60*1000) : null;
-  const filtered = f
-    ? raw.filter(s=>
-        f.discs.has(coNormDisc(s.disc)) &&
-        f.srcs.has(s.source) &&
-        (!cutoff || !s.date || new Date(s.date) >= cutoff)
-      )
-    : raw;
-  const lines = coBuildTrendLines(filtered);
-  coDrawSparkMulti(canvasId, legendId, lines);
-}
-async function coInit(){
-  // Leer coach_clubs directo del JWT
-  let coachClubs = [];
+// Equipo y ajustes: pide con token vigente y distingue "no hay" de "no se pudo leer"
+async function coLoadEquip(uid){
+  S.eq[uid] = {state:'loading'}; if(S.open===uid) coRenderEquip(uid);
   try{
-    const payload = JSON.parse(atob(window._supabaseToken.split('.')[1]));
-    coachClubs = payload?.user_metadata?.coach_clubs || [];
-  } catch(e){ coachClubs = []; }
-
-  if(coachClubs.length){
-    // Pre-seleccionar el primer club y bloquear el filtro
-    const clubSel = document.getElementById('co-filter-club');
-    // Poblar primero con sus clubs
-    clubSel.innerHTML = coachClubs.map(c=>`<option value="${c}">${c}</option>`).join('');
-    clubSel.value = coachClubs[0];
-
-    // Si solo tiene 1 club, bloquear el select
-    if(coachClubs.length === 1){
-      clubSel.disabled = true;
-      clubSel.title = 'Solo puedes ver tu club asignado';
-    }
-  }
-
-  coLoad();
-}
-
-if(window._supabaseUserId){
-  coInit();
-} else {
-  window.addEventListener('supabase-user-ready', coInit);
-}
-
-window._coReload = coLoad;
-
-// ── Sub-navegación Coach ──────────────────────────────────
-window.coSwitchSub = function(sub, btn){
-  ['stats','training'].forEach(s=>{
-    const panel = document.getElementById('co-panel-'+s);
-    const b     = document.getElementById('co-sub-'+s);
-    if(panel) panel.style.display = s===sub ? 'block' : 'none';
-    if(b){
-      if(s===sub){
-        b.style.background = 'rgba(216,209,90,0.12)';
-        b.style.color = 'var(--yellow)';
-      } else {
-        b.style.background = 'transparent';
-        b.style.color = 'var(--muted)';
-      }
-    }
-  });
-  if(sub==='training') coTrInit();
-};
-
-// ── Panel Entrenamientos ──────────────────────────────────
-let coTrWeekOffset = 0;
-let coTrAllProfiles = [];
-let coTrInitDone = false;
-
-async function coTrInit(){
-  if(coTrInitDone && coTrAllProfiles.length) { coTrApplyFilter(); return; }
-  // Cargar perfiles del club
-  try{
-    let profilesUrl = '/rest/v1/archer_profiles?select=*&order=display_name.asc&limit=200';
-    let coachClubs = [];
-    try{
-      const payload = JSON.parse(atob(window._supabaseToken.split('.')[1]));
-      coachClubs = payload?.user_metadata?.coach_clubs || [];
-    }catch(e){}
-    if(coachClubs.length){
-      profilesUrl += '&club_name=in.(' + coachClubs.map(c=>`"${c}"`).join(',') + ')';
-    }
-    const data = await coFetch(profilesUrl);
-    coTrAllProfiles = (data||[]).filter(p=>p.user_id !== window._supabaseUserId);
-    coTrInitDone = true;
-    coTrApplyFilter();
-  }catch(e){ console.error('coTrInit:', e); }
-}
-
-window.coTrNavWeek = function(delta){
-  if(coTrWeekOffset + delta > 0) return;
-  coTrWeekOffset += delta;
-  const label = document.getElementById('co-tr-week-label');
-  const nextBtn = document.getElementById('co-tr-next-btn');
-  if(label) label.textContent = coTrWeekOffset===0 ? 'Esta semana'
-    : coTrWeekOffset===-1 ? 'Semana pasada'
-    : 'Hace '+Math.abs(coTrWeekOffset)+' semanas';
-  if(nextBtn) nextBtn.style.opacity = coTrWeekOffset>=0 ? '0.2' : '1';
-  coTrApplyFilter();
-};
-
-window.coTrApplyFilter = async function(){
-  const gender = document.getElementById('co-tr-gender')?.value||'';
-  const bow    = document.getElementById('co-tr-bow')?.value||'';
-  const cat    = document.getElementById('co-tr-cat')?.value||'';
-
-  const filtered = coTrAllProfiles.filter(p=>{
-    if(gender && p.gender!==gender) return false;
-    if(bow    && p.bow_type!==bow)  return false;
-    if(cat){
-      const age = coGetAge(p.birth_date);
-      const c   = coGetCategory(age);
-      if(!c||c.key!==cat) return false;
-    }
-    return true;
-  });
-
-  // Calcular semana
-  const now = new Date();
-  const mon = new Date(now); mon.setDate(now.getDate()-((now.getDay()+6)%7)+coTrWeekOffset*7);
-  const sun = new Date(mon); sun.setDate(mon.getDate()+6);
-  const wMon = mon.toISOString().slice(0,10);
-  const wSun = sun.toISOString().slice(0,10);
-
-  // Cargar planes de esta semana para estos atletas
-  const userIds = filtered.map(p=>p.user_id);
-  if(!userIds.length){
-    document.getElementById('co-tr-athletes-list').innerHTML =
-      '<div style="text-align:center;padding:16px 0;font-size:12px;color:var(--muted)">Sin atletas con ese filtro</div>';
-    return;
-  }
-
-  try{
-    const session = (await window._supabaseClient.auth.getSession()).data.session;
-    const headers = { apikey:window._supabaseAnonKey||'', Authorization:'Bearer '+(session?.access_token||'') };
-    const SUPA_URL = 'https://axaiyaflubssaghvhefe.supabase.co';
-
-    // Planes de la semana para estos atletas
-    const [plansRes, reportsRes] = await Promise.all([
-      fetch(`${SUPA_URL}/rest/v1/training_plans?assigned_to=in.(${userIds.join(',')})&week_start=lte.${wSun}&order=week_start.desc&limit=500`, {headers}),
-      fetch(`${SUPA_URL}/rest/v1/training_reports?user_id=in.(${userIds.join(',')})&report_date=gte.${wMon}&report_date=lte.${wSun}&select=user_id,completed,value_done`, {headers})
+    const [setups, adjs] = await Promise.all([
+      coGet(`/rest/v1/archer_setups?user_id=eq.${encodeURIComponent(uid)}&order=active_from.desc&limit=5`),
+      coGet(`/rest/v1/setup_adjustments?user_id=eq.${encodeURIComponent(uid)}&order=adjusted_at.desc&limit=10`)
     ]);
+    if(!Array.isArray(setups) || !Array.isArray(adjs)) throw new Error('respuesta inesperada');
+    S.eq[uid] = (!setups.length && !adjs.length) ? {state:'empty'} : {state:'ok', setups, adjs};
+  }catch(e){ S.eq[uid] = {state:'error', status:e.status}; }
+  if(S.open===uid) coRenderEquip(uid);
+}
+function coMonthYear(d){ const x = coToDate(d); return x ? x.toLocaleDateString('es-MX',{month:'short',year:'numeric'}) : '—'; }
+function coEquipFields(s){
+  const r = [], add = (l,v,u) => { if(v!==null && v!==undefined && v!=='') r.push([l, String(v)+(u||'')]); };
+  add('Libras',s.draw_weight,'#'); add('Flecha',s.arrow_length,'"'); add('Punta',s.point_weight,'gr');
+  if(s.bow_type==='compuesto'){ add('ATA',s.ata,'"'); add('Brace H.',s.brace_height,'"'); add('Let-off',s.letoff,'%'); add('Loop',s.loop_length,'"'); add('Peep',s.peep_height,'"'); add('Nocking pt.',s.nocking_point,'mm'); }
+  if(s.bow_type==='recurvo'||s.bow_type==='tradicional'){ add('Botón',s.plunger_setting); add('Central',s.stabilizer); add('Nocking pt.',s.nocking_point,'mm'); }
+  if(s.bow_type==='barebow'){ add('Botón',s.bb_plunger); add('Peso flecha',s.bb_arrow_weight,'gr'); add('Peso total',s.bb_total_weight,'kg'); add('Nocking pt.',s.nocking_point,'mm'); }
+  add('Cuerda',s.string_brand); add('Hilos',s.string_strands);
+  return r;
+}
+function coRenderEquip(uid){
+  const el = $('co-eq'); if(!el) return; const st = S.eq[uid] || {state:'loading'};
+  if(st.state==='loading'){ el.innerHTML = '<div class="co-skel" style="height:54px"></div>'; return; }
+  if(st.state==='error'){
+    const perm = st.status===401 || st.status===403;
+    el.innerHTML = `<div class="co-note err">${perm ? 'No tienes permiso para ver el equipo de este arquero.' : 'No se pudo cargar el equipo.'}${perm?'':` <button type="button" class="co-btn-sm" style="margin-left:6px" data-eqretry="${coEsc(uid)}">Reintentar</button>`}</div>`; return;
+  }
+  if(st.state==='empty'){ el.innerHTML = '<div class="co-empty" style="margin:0">Sin equipo registrado.</div>'; return; }
+  const p = S.archers.find(a=>a.user_id===uid), activeId = p && p.active_setup_id;
+  const BN = BOW_LABELS;
+  let h = st.setups.map(s=>{
+    let stab = '';
+    if(s.stabilizer_config){ try{
+      const sc = typeof s.stabilizer_config==='string' ? JSON.parse(s.stabilizer_config) : s.stabilizer_config, rows = [];
+      [['center','Central'],['lat1','Lat 1'],['lat2','Lat 2']].forEach(([k,l])=>{ if(sc[k] && (sc[k].len||sc[k].oz)) rows.push(l+': '+(sc[k].len||'—')+'" · '+(sc[k].oz||'—')+'oz'); });
+      if(rows.length) stab = `<div class="co-eq-f"><span>Estabilizadores</span><b>${coEsc(rows.join(' · '))}</b></div>`;
+    }catch(e){} }
+    return `<div class="co-eq"><div class="co-eq-h"><span>${coEsc(s.name||BN[s.bow_type]||s.bow_type||'Equipo')}${s.id===activeId?' <span class="co-tag">Activo</span>':''}</span><span class="co-eq-d">${coEsc(coMonthYear(s.active_from))} → ${s.active_until?coEsc(coMonthYear(s.active_until)):'hoy'}</span></div>
+      <div class="co-eq-f">${coEquipFields(s).map(([l,v])=>`<span>${coEsc(l)} <b>${coEsc(v)}</b></span>`).join('')}</div>${stab}${s.notes?`<div class="co-eq-n">${coEsc(s.notes)}</div>`:''}</div>`;
+  }).join('');
+  if(st.adjs.length) h += `<div class="co-lbl" style="margin-top:10px">Ajustes recientes</div>` + st.adjs.map(a=>{ const d = coToDate(a.adjusted_at); return `<div class="co-adj"><b>◆ ${coEsc(d?d.toLocaleDateString('es-MX',{day:'numeric',month:'short'}):'')}</b><span>${coEsc(a.note)}</span></div>`; }).join('');
+  el.innerHTML = h;
+}
 
-    const allPlans   = (await plansRes.json()||[]).filter(p=>{
-      if(!p.week_start) return true;
-      const pEnd = new Date(p.week_start); pEnd.setDate(pEnd.getDate()+(p.weeks||1)*7-1);
-      return pEnd.toISOString().slice(0,10)>=wMon;
-    });
-    const allReports = await reportsRes.json()||[];
-
-    // Stats del grupo
-    const total = allReports.length;
-    const done  = allReports.filter(r=>r.completed).length;
-    const archersWithReport = new Set(allReports.filter(r=>r.completed).map(r=>r.user_id)).size;
-    document.getElementById('co-tr-stat-asist').innerHTML =
-      `${archersWithReport}<span style="font-size:0.5em;color:var(--muted);margin-left:2px">de ${filtered.length}</span>`;
-    document.getElementById('co-tr-stat-acts').innerHTML =
-      `${done}<span style="font-size:0.5em;color:var(--muted);margin-left:2px">de ${total}</span>`;
-    document.getElementById('co-tr-stat-pct').textContent = total ? Math.round(done/total*100)+'%' : '—';
-
-    // Lista de atletas
-    const listEl = document.getElementById('co-tr-athletes-list');
-    if(!listEl) return;
-
-    const plansMap = {};
-    allPlans.forEach(p=>{ if(!plansMap[p.assigned_to]) plansMap[p.assigned_to]=[]; plansMap[p.assigned_to].push(p); });
-    const reportsMap = {};
-    allReports.forEach(r=>{ if(!reportsMap[r.user_id]) reportsMap[r.user_id]={done:0,total:0}; reportsMap[r.user_id].total++; if(r.completed) reportsMap[r.user_id].done++; });
-
-    listEl.innerHTML = filtered.map(p=>{
-      const initials = (p.display_name||'?').split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
-      const plans    = plansMap[p.user_id]||[];
-      const reps     = reportsMap[p.user_id]||{done:0,total:0};
-      const hasPlan  = plans.length > 0;
-      const statusColor = reps.done>0 ? '#5dcaa5' : hasPlan ? '#d8d15a' : 'rgba(255,255,255,0.2)';
-      const statusText  = reps.done>0 ? `✓ ${reps.done}/${reps.total} acts` : hasPlan ? `${plans.length} plan${plans.length!==1?'es':''}` : 'Sin plan';
-      return `<div onclick="coTrOpenAthlete('${p.user_id}')"
-        style="display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:10px;background:var(--surface);border:0.5px solid var(--border2);margin-bottom:6px;cursor:pointer;border-left:2px solid ${statusColor}"
-        onmouseenter="this.style.background='rgba(255,255,255,0.05)'" onmouseleave="this.style.background='var(--surface)'">
-        <div style="width:36px;height:36px;border-radius:50%;background:rgba(216,209,90,0.12);border:1.5px solid rgba(216,209,90,0.25);display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue',sans-serif;font-size:14px;color:var(--yellow);flex-shrink:0">${initials}</div>
-        <div style="flex:1;min-width:0">
-          <div style="font-size:12px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${p.display_name||'Arquero'}</div>
-          <div style="font-size:10px;color:${statusColor};margin-top:1px">${statusText}</div>
-        </div>
-        <div style="color:var(--muted);font-size:14px">›</div>
-      </div>`;
-    }).join('') || '<div style="text-align:center;padding:16px 0;font-size:12px;color:var(--muted)">Sin atletas</div>';
-
-  }catch(e){ console.error('coTrApplyFilter:', e); }
+// ── Entrenamientos ───────────────────────────────────────
+function coWeekBounds(offset){
+  const n = new Date(), mon = new Date(n.getFullYear(), n.getMonth(), n.getDate()-((n.getDay()+6)%7)+offset*7);   // semana de lunes a domingo, en hora LOCAL
+  const sun = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate()+6);
+  return {mon, sun, wMon: coLocalISO(mon), wSun: coLocalISO(sun)};
+}
+window.coTrNavWeek = function(delta){
+  if(S.week+delta>0) return; S.week += delta; coTrEnsure(); coTrRender();
 };
+function coTrArchers(){ return coFiltered().filter(p=>p.user_id!==S.coachUid); }
+async function coTrEnsure(){
+  if(!S.loaded) return;
+  const {wMon,wSun} = coWeekBounds(S.week);
+  if(S.tr[wMon] && !S.tr[wMon].err) { coTrRender(); return; }
+  const ids = S.archers.filter(p=>p.user_id!==S.coachUid).map(p=>p.user_id);
+  S.tr[wMon] = {loading:true}; coTrRender();
+  try{
+    const [pl, rp] = await Promise.all([
+      coGetByIds(l=>`/rest/v1/training_plans?assigned_to=in.(${l})&week_start=lte.${wSun}`, ids, 'week_start.desc'),
+      coGetByIds(l=>`/rest/v1/training_reports?user_id=in.(${l})&report_date=gte.${wMon}&report_date=lte.${wSun}&select=user_id,completed,value_done`, ids, 'report_date.desc')
+    ]);
+    const plans = pl.rows.filter(p=>{ if(!p.week_start) return true; return coAddDaysISO(String(p.week_start).slice(0,10), (p.weeks||1)*7-1) >= wMon; });
+    S.tr[wMon] = {plans, reports: rp.rows, truncated: pl.truncated||rp.truncated};
+  }catch(e){ S.tr[wMon] = {err:e}; }
+  coTrRender();
+}
+function coTrRender(){
+  if(S.sub!=='training' || !S.loaded) return;
+  const {mon,sun,wMon} = coWeekBounds(S.week), fmt = d => d.toLocaleDateString('es-MX',{day:'numeric',month:'short'});
+  $('co-week-label').innerHTML = (S.week===0?'Esta semana':S.week===-1?'Semana pasada':'Hace '+Math.abs(S.week)+' semanas')+`<small>${coEsc(fmt(mon))} – ${coEsc(fmt(sun))}</small>`;
+  $('co-week-next').disabled = S.week>=0;
+  const list = $('co-tr-list'), note = $('co-tr-note'), D = S.tr[wMon];
+  const arch = coTrArchers();
+  ['asist','sinplan','pct'].forEach(k=>{ $('co-tr-stat-'+k).textContent='—'; $('co-tr-stat-'+k+'-s').textContent=''; });
+  note.innerHTML = ''; $('co-tr-more-wrap').innerHTML = '';
+  if(!D || D.loading){ list.innerHTML = '<div class="co-skel"></div><div class="co-skel"></div><div class="co-skel"></div>'; return; }
+  if(D.err){ list.innerHTML = ''; note.innerHTML = `<div class="co-note err">No se pudieron cargar los entrenamientos de la semana${D.err.status?' (código '+coEsc(D.err.status)+')':''}. <button type="button" class="co-btn-sm" id="co-tr-retry" style="margin-left:6px">Reintentar</button></div>`; return; }
+  if(D.truncated) note.innerHTML = '<div class="co-note">Hay muchos planes o reportes: se cargaron solo los más recientes, así que las cifras pueden estar incompletas.</div>';
+  if(!arch.length){ list.innerHTML = '<div class="co-empty">Sin atletas con esos filtros.</div>'; return; }
+  const ids = new Set(arch.map(p=>p.user_id));
+  const plansBy = {}, repsBy = {};
+  D.plans.filter(p=>ids.has(p.assigned_to)).forEach(p=>{ (plansBy[p.assigned_to]=plansBy[p.assigned_to]||[]).push(p); });
+  const reps = D.reports.filter(r=>ids.has(r.user_id));
+  reps.forEach(r=>{ const o=(repsBy[r.user_id]=repsBy[r.user_id]||{done:0,total:0}); o.total++; if(r.completed) o.done++; });
+  const done = reps.filter(r=>r.completed).length, total = reps.length;
+  const active = arch.filter(p=>(repsBy[p.user_id]||{}).done>0).length, sinPlan = arch.filter(p=>!(plansBy[p.user_id]||[]).length).length;
+  $('co-tr-stat-asist').textContent = active; $('co-tr-stat-asist-s').textContent = 'de '+arch.length+' arquero'+(arch.length===1?'':'s');
+  $('co-tr-stat-sinplan').textContent = sinPlan; $('co-tr-stat-sinplan-s').textContent = sinPlan ? 'necesitan plan' : 'todos tienen plan';
+  $('co-tr-stat-pct').textContent = total ? Math.round(done/total*100)+'%' : '—'; $('co-tr-stat-pct-s').textContent = total ? done+' de '+total+' reportes' : 'sin reportes';
+  // Quien necesita atención va primero: sin plan, luego plan sin reportes, luego los que ya reportan
+  const rank = p => { const r=repsBy[p.user_id]||{done:0}, has=(plansBy[p.user_id]||[]).length>0; return r.done>0 ? 2 : has ? 1 : 0; };
+  const ordered = arch.slice().sort((a,b)=>rank(a)-rank(b) || (a.display_name||'').localeCompare(b.display_name||'')), shown = ordered.slice(0, S.pageN.tr);
+  list.innerHTML = shown.map(p=>{
+    const r = repsBy[p.user_id]||{done:0,total:0}, n = (plansBy[p.user_id]||[]).length;
+    const [st, txt, stt] = r.done>0 ? ['#167a5a', r.done+' de '+r.total+' reportes completados', '#0d6a4b'] : n ? ['#b7791a', n+' plan'+(n===1?'':'es')+' · sin reportes', '#7a5410'] : ['#c4332b', 'Sin plan esta semana', '#a52a23'];
+    return `<button type="button" class="co-trrow" data-uid="${coEsc(p.user_id)}" style="--st:${st};--stt:${stt}" aria-label="Abrir plan de ${coEsc(p.display_name||'arquero')}"><span class="co-av" aria-hidden="true">${coEsc(coInitials(p.display_name))}</span><span><span class="co-nm">${coEsc(p.display_name||'Arquero')}</span><span class="co-st" style="display:block">${coEsc(txt)}</span></span><span class="co-chev" aria-hidden="true">›</span></button>`;
+  }).join('');
+  $('co-tr-more-wrap').innerHTML = ordered.length>shown.length ? `<button type="button" class="co-btn-s" id="co-tr-more" onclick="coMore('tr')">Mostrar más (${ordered.length-shown.length})</button>` : '';
+}
 
-// Al clickear un atleta en entrenamientos — ir al tab rutina con ese atleta
+// Ir al Plan semanal con ese atleta. Plan semanal carga sus datos al abrirse: se espera a que estén en vez de adivinar 400 ms.
 window.coTrOpenAthlete = function(userId){
-  // Navegar al tab rutina y abrir los planes de ese atleta
-  if(typeof switchTab==='function')
-    switchTab('rutina', document.getElementById('sb-rutina'));
-  setTimeout(()=>{
-    if(window.rtOpenAthleteView) window.rtOpenAthleteView(userId);
-  }, 400);
+  coCloseSheet('co-sh-archer');
+  if(typeof switchTab==='function') switchTab('rutina', $('sb-rutina'));
+  let tries = 0; const t = setInterval(function(){
+    tries++;
+    if(window._rtForOthers!==undefined && typeof window.rtOpenAthleteView==='function'){ clearInterval(t); window.rtOpenAthleteView(userId); }
+    else if(tries>40) clearInterval(t);
+  }, 100);
 };
+
+// ── Eventos delegados (sin datos de usuario dentro de onclick) ──
+document.addEventListener('click', function(e){
+  const tab = $('tab-coach'); if(!tab || !tab.contains(e.target) && !e.target.closest('.co-sheet')) return;
+  const pb = e.target.closest('[data-plan]'); if(pb){ coTrOpenAthlete(pb.dataset.plan); return; }
+  const eq = e.target.closest('[data-eqretry]'); if(eq){ coLoadEquip(eq.dataset.eqretry); return; }
+  const retry = e.target.closest('#co-retry'); if(retry){ coLoad(true); return; }
+  if(e.target.closest('#co-tr-retry')){ const {wMon}=coWeekBounds(S.week); delete S.tr[wMon]; coTrEnsure(); return; }
+  const qk = e.target.closest('[data-qk]'); if(qk){ if(!qk.disabled) coSetQuick(qk.dataset.qk, qk.dataset.qv); return; }
+  const fc = e.target.closest('.co-fc'); if(fc){ S.f[fc.dataset.fk] = ''; coResetPages(); coRenderAll(); return; }
+  const row = e.target.closest('#co-list [data-uid]'); if(row){ coOpenArcher(row.dataset.uid); return; }
+  const tr = e.target.closest('#co-tr-list [data-uid]'); if(tr){ coTrOpenAthlete(tr.dataset.uid); return; }
+});
+
+// ── Página blanca + carga al abrir la pestaña ────────────
+(function(){
+  const panel = $('tab-coach'); if(!panel) return;
+  const root = document.documentElement;
+  const sync = function(){
+    const on = panel.classList.contains('active');
+    root.classList.toggle('co-claro', on);
+    if(on) coEnsure();
+  };
+  if(window.MutationObserver) new MutationObserver(sync).observe(panel,{attributes:true,attributeFilter:['class']});
+  window.addEventListener('supabase-user-ready', function(){ if(panel.classList.contains('active')) coEnsure(); });
+  window._coSync = sync; sync();
+})();
+// Se carga la primera vez que se abre la pestaña (antes se cargaba al iniciar para TODOS los usuarios, coach o no) y se refresca si los datos tienen más de 5 minutos.
+function coEnsure(){
+  if(!window._supabaseUserId || S.loading) return;
+  if(!S.loaded || Date.now()-S.at > CO_STALE_MS) coLoad(false);
+}
 
 })();
 </script>
+</div>
 
 <div id="tab-rutina" class="tab-panel">
 <style>
