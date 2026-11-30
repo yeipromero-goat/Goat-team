@@ -5635,6 +5635,12 @@ html.bt-light .main-content{z-index:auto}
 /* ── Entrenamiento libre ── */
 .bt-libre-card{display:flex;align-items:center;gap:14px;width:100%;margin-top:10px;padding:14px 16px;border:1px solid rgba(255,255,255,0.14);border-radius:14px;background-color:var(--bt-navy);background-image:var(--bt-g-field);color:#fff;text-align:left;font-family:'DM Sans',sans-serif;cursor:pointer;text-shadow:0 1px 2px rgba(0,0,0,0.38);box-shadow:inset 0 1px 0 rgba(255,255,255,0.34),inset 0 -3px 5px rgba(0,0,0,0.17),0 3px 8px rgba(0,0,0,0.40)}
 .bt-libre-card:active{transform:translateY(1px)}
+.bt-eq-team{display:block;width:100%;box-sizing:border-box;margin:0 0 8px;padding:12px 14px;border:2px solid var(--bt-navy);border-radius:14px;background:var(--bt-navy);color:#fff;text-align:left;cursor:pointer}
+.bt-eq-team .n{display:block;font-size:15px;font-weight:700}
+.bt-eq-team .m{display:block;margin-top:2px;font-size:12px;line-height:1.35;color:rgba(255,255,255,0.85)}
+.bt-eq-team[aria-pressed="true"]{background:var(--bt-white);color:var(--bt-on-white);border-color:#000}
+.bt-eq-team[aria-pressed="true"] .m{color:rgba(0,0,0,0.75)}
+.bt-eq-team:focus-visible{outline:2px solid var(--bt-amber);outline-offset:2px}
 .bt-libre-card:focus-visible{outline:2px solid var(--bt-amber);outline-offset:2px}
 .bt-libre-card svg{flex-shrink:0}
 .bt-libre-card .t{display:block;font-size:16px;font-weight:700}
@@ -5756,6 +5762,13 @@ html.bt-light .main-content{z-index:auto}
       <span class="chev" aria-hidden="true">›</span>
     </button>
 
+    <!-- Mixto o equipo: cada integrante captura SUS 8 flechas (4 series de 2) en su teléfono, ligadas al mismo intento -->
+    <button type="button" class="bt-libre-card" id="bt-eq-card" onclick="btShowEquipo()">
+      <svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true"><circle cx="14" cy="15" r="6.5" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="2.2"/><circle cx="27" cy="15" r="6.5" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="2.2"/><path d="M5 33c1-6 5-9 9-9s8 3 9 9M18 33c1-6 5-9 9-9s8 3 9 9" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="2.2" stroke-linecap="round"/></svg>
+      <span><span class="t">Mixto o equipo</span><span class="s">Tira con tu equipo: capturas tus 8 flechas y tu compañero las suyas, en el mismo intento</span></span>
+      <span class="chev" aria-hidden="true">›</span>
+    </button>
+
     <!-- Registro rápido torneo externo -->
     <div style="margin-top:10px">
       <div class="bt-disc-card bt-lt bt-start" style="display:flex;align-items:center;gap:12px;text-align:left;padding:12px 16px" onclick="btShowTorneoExterno()">
@@ -5808,6 +5821,28 @@ html.bt-light .main-content{z-index:auto}
     <div class="bt-card" style="margin-top:16px;text-align:center"><div id="bt-lib-sum" style="font-size:14px;font-weight:600;color:var(--bt-ink)"></div><div class="bt-muted" style="font-size:11px;margin-top:3px">Se guarda como categoría "Entrenamiento libre": no cuenta en los récords por formato.</div></div>
     <div id="bt-lib-need" class="bt-muted" style="font-size:12px;text-align:center;margin:10px 0 0">Elige una modalidad para empezar.</div>
     <button type="button" id="bt-lib-go" class="bt-btn bt-btn-p" style="margin-top:10px" onclick="btStartLibre()" disabled>Empezar</button>
+  </div>
+
+  <!-- Pantalla: mixto o equipo -->
+  <div id="bt-s-equipo" style="display:none">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+      <button class="bt-abtn" onclick="btShowS('bt-s-inicio')" aria-label="Volver">←</button>
+      <div style="font-size:13px;font-weight:600;color:var(--bt-ink)">Mixto o equipo</div>
+      <div style="width:32px"></div>
+    </div>
+    <div class="bt-sec">Tu equipo</div>
+    <div id="bt-eq-load" class="bt-muted" style="font-size:13px;padding:8px 0">Cargando tus equipos…</div>
+    <div id="bt-eq-empty" class="bt-card" style="display:none;font-size:13px;line-height:1.45;color:var(--bt-ink)">Todavía no estás en ningún equipo. Tu coach los crea desde la pestaña Coach; cuando te sume, aparecerá aquí.</div>
+    <div id="bt-eq-list" role="group" aria-label="Tus equipos"></div>
+    <div id="bt-eq-err" class="bt-card" role="alert" style="display:none;font-size:13px;line-height:1.45;color:var(--bt-ink)"></div>
+    <div class="bt-sec" style="margin-top:16px">Modalidad</div>
+    <div class="bt-lib-mods" id="bt-eq-mods">
+      <button type="button" class="bt-lib-opt" data-cat="outdoor" data-v="outdoor" onclick="btEqMod('outdoor')" aria-pressed="false"><span>Outdoor</span><span class="ck" aria-hidden="true">✓</span></button>
+      <button type="button" class="bt-lib-opt" data-cat="indoor" data-v="indoor" onclick="btEqMod('indoor')" aria-pressed="false"><span>Indoor</span><span class="ck" aria-hidden="true">✓</span></button>
+    </div>
+    <div class="bt-card" style="margin-top:16px;text-align:center"><div id="bt-eq-sum" style="font-size:14px;font-weight:600;color:var(--bt-ink)">4 series de 2 flechas tuyas = 8 flechas</div><div class="bt-muted" style="font-size:11px;margin-top:3px">Tu compañero captura las suyas en su teléfono. No cuenta para tus récords, ni para liga, torneo o plan.</div></div>
+    <div id="bt-eq-need" class="bt-muted" style="font-size:12px;text-align:center;margin:10px 0 0">Elige tu equipo y la modalidad para empezar.</div>
+    <button type="button" id="bt-eq-go" class="bt-btn bt-btn-p" style="margin-top:10px" onclick="btStartEquipo()" disabled>Empezar</button>
   </div>
 
   <!-- Pantalla: registro rápido torneo externo -->
@@ -6247,6 +6282,7 @@ function btLoadSessions(){
           if(!s.date) s.date = s.session_date || s.created_at || new Date().toISOString();
           // Fuente: el emparejamiento con liga/torneo se hace abajo, con todas las sesiones ya normalizadas
           s.src = (s.setup_note === 'torneo-externo') ? 'torneo' : (s.setup_note === 'entrenamiento-libre') ? 'libre' : 'practica';
+          s.format = s.format || 'individual'; if(s.format !== 'individual') s.src = 'equipo';      // las sesiones de equipo tienen su propia categoría
           btRegLibre(s.mode);
         });
         all = all.concat(daily);
@@ -6257,7 +6293,7 @@ function btLoadSessions(){
       const items = [];
       if(Array.isArray(liga))   liga.forEach(function(r){ items.push({kind:'liga',   t:r.submitted_at ? new Date(r.submitted_at).getTime() : NaN, row:r}); });
       if(Array.isArray(torneo)) torneo.forEach(function(r){ items.push({kind:'torneo', t:r.qualifying_at ? new Date(r.qualifying_at).getTime() : NaN, row:r}); });
-      const pool = all.filter(function(s){ return s.setup_note !== 'torneo-externo' && s.setup_note !== 'entrenamiento-libre'; });
+      const pool = all.filter(function(s){ return s.setup_note !== 'torneo-externo' && s.setup_note !== 'entrenamiento-libre' && s.src !== 'equipo'; });
       const cand = [];
       items.forEach(function(it,ii){
         if(!isFinite(it.t)) return;
@@ -6363,7 +6399,7 @@ window.btCancelPlanConteo = function(){
 };
 
 window.btShowS=function(id){
-  ['bt-s-inicio','bt-s-config','bt-s-sesion','bt-s-resumen','bt-s-torneo-ext','bt-s-libre'].forEach(s=>{
+  ['bt-s-inicio','bt-s-config','bt-s-sesion','bt-s-resumen','bt-s-torneo-ext','bt-s-libre','bt-s-equipo'].forEach(s=>{
     const el=document.getElementById(s);if(el)el.style.display=s===id?'block':'none';
   });
 }
@@ -6434,8 +6470,8 @@ window.btStartSession=function(){
 function btRenderEnd(){
   const{mode,rondas,apR,vals,sp,ends,cur,g}=btState;
   const m=BT_MODES[mode];
-  document.getElementById('bt-ses-title').textContent=`${BT_GLABELS[g]} · ${m.lbl}`;
-  document.getElementById('bt-ses-sub').textContent=(btState.ext ? btState.ext.name+' · ' : '')+`End ${cur+1} de ${rondas}`;
+  document.getElementById('bt-ses-title').textContent=`${BT_GLABELS[g]} · ${btState.team ? (btState.team.kind==='mixto'?'Mixto':'Equipo')+' '+m.apR+'×'+m.rondas : m.lbl}`;
+  document.getElementById('bt-ses-sub').textContent=(btState.ext ? btState.ext.name+' · ' : btState.team ? btTeamTag(btState.team)+' · ' : '')+`End ${cur+1} de ${rondas}`;
   document.getElementById('bt-ses-plbl').textContent=`${cur}/${rondas}`;
   document.getElementById('bt-ses-pf').style.width=Math.round(cur/rondas*100)+'%';
   document.getElementById('bt-end-lbl').textContent=apR===1?'Valor de flecha':`Flechas del end ${cur+1}`;
@@ -6575,6 +6611,18 @@ window.btSaveSession=function(){
   // Entrenamiento libre: categoría propia (marca en setup_note, como el torneo externo). Nunca se envía a liga, torneo ni plan.
   const isLibre = !!btState.libre;
   if(isLibre){ s.setup_note = 'entrenamiento-libre'; s.src = 'libre'; }
+  // Mixto o equipo: la fila lleva su equipo y su intento. Nunca se envía a liga, torneo ni plan, y no entra en los récords.
+  const isTeam = !!btState.team;
+  if(isTeam){
+    if(typeof window.supabaseSaveScore==='function' && !window.supabaseSaveScore.supportsTeams){
+      // Sin la persistencia nueva la fila se guardaría como INDIVIDUAL en silencio: mejor no guardar y que lo capturado siga en pantalla.
+      const warn = '⚠️ Falta actualizar supabase-persistence.js en el sitio: esta sesión de equipo no se puede guardar todavía. Lo capturado sigue en pantalla.';
+      if(typeof showToast==='function') showToast(warn); else alert(warn);
+      return;
+    }
+    const T = btState.team;
+    s.format = T.kind==='mixto' ? 'mixto' : 'equipo'; s.team_id = T.id; s.team_session_id = T.tsid; s.src = 'equipo'; s.lbl = btTeamTag(T);
+  }
   if(btUsingDemo){ btSessions=[]; btUsingDemo=false; }
   btSessions.unshift(s);
 
@@ -6611,6 +6659,7 @@ window.btSaveSession=function(){
     if(savePromise && typeof savePromise.then==='function'){
       savePromise.then(function(ok){
         if(ok){
+          if(s.team_session_id) btEqAfterSave(s);
           if(window.supabaseSaveScore.lastPartial){
             const pm = '⚠️ La sesión se guardó, pero SIN la diana de impactos: falta correr la migración de la diana en la base de datos (Field o Indoor).';
             if(typeof showToast==='function') showToast(pm); else alert(pm);
@@ -6624,7 +6673,7 @@ window.btSaveSession=function(){
   }
 
   // Si hay LIGA pendiente — guardar score en league_rounds y actualizar standings
-  const pendingLeague = (isExt||isLibre) ? null : window._cpPendingLeague;
+  const pendingLeague = (isExt||isLibre||isTeam) ? null : window._cpPendingLeague;
   if(pendingLeague && userId){
     const {leagueId, roundId} = pendingLeague;
 
@@ -6644,7 +6693,7 @@ window.btSaveSession=function(){
   }
 
   // Si hay TORNEO pendiente — subir score automáticamente
-  const pendingTournament = (isExt||isLibre) ? null : window._cpPendingTournament;
+  const pendingTournament = (isExt||isLibre||isTeam) ? null : window._cpPendingTournament;
   if(pendingTournament && userId){
     console.log('💾 Guardando score torneo:', pendingTournament, 'score:', s.total);
     Promise.all([
@@ -6678,7 +6727,7 @@ window.btSaveSession=function(){
   }
 
   // ── Hook: guardar reporte de plan si viene de conteo ──
-  const pendingPlan = isLibre ? null : window._rtPendingPlanActivity;
+  const pendingPlan = (isLibre||isTeam) ? null : window._rtPendingPlanActivity;
   if(pendingPlan && pendingPlan.type === 'conteo' && userId){
     window._rtPendingPlanActivity = null;
     const weekNum = (typeof window.rtCurrentWeek !== 'undefined') ? window.rtCurrentWeek : 1;
@@ -7354,7 +7403,7 @@ btStartIcons();
 // Muestra el resultado completo: totales, cada serie con el valor de cada flecha (y acumulado) y, si la sesión guardó la
 // posición de los impactos, la diana con sus puntos (todos, o solo los de la serie que elijas, numerados por flecha).
 let btDet=null, btDetFocus=null;
-const BT_SRC_LABEL={practica:'Sesión',liga:'Liga',torneo:'Torneo',libre:'Entrenamiento libre'};
+const BT_SRC_LABEL={practica:'Sesión',liga:'Liga',torneo:'Torneo',libre:'Entrenamiento libre',equipo:'Mixto o equipo'};
 
 // Texto blanco o marino, el de mayor contraste sobre el fondo
 function btInkOn(hex){
@@ -7497,7 +7546,7 @@ function btCloseSession(){
 // ══════════ Modalidad y Categoría: caja con la elección actual; al tocarla, una ventana para elegir ══════════
 const BT_POP={
   fm:{title:'Modalidad', val:()=>btFMod, opts:[['all','Todas',''],['outdoor','Outdoor','outdoor'],['indoor','Indoor','indoor'],['3d','3D','3d'],['field','Field','field']]},
-  fs:{title:'Categoría', val:()=>btFSrc, opts:[['all','Todas',''],['practica','Sesión',''],['liga','Liga',''],['torneo','Torneo',''],['libre','Entrenamiento libre','']]}
+  fs:{title:'Categoría', val:()=>btFSrc, opts:[['all','Todas',''],['practica','Sesión',''],['liga','Liga',''],['torneo','Torneo',''],['libre','Entrenamiento libre',''],['equipo','Mixto o equipo','']]}
 };
 let btPopKind=null, btPopFocus=null;
 function btFilterBoxes(){
@@ -7828,6 +7877,72 @@ window.btStartLibre=function(){
   btShowS('bt-s-sesion'); btRenderEnd();
 };
 
+// ══════════ Mixto o equipo ══════════
+// Cada integrante captura SUS 8 flechas (4 series de 2) en su propio teléfono, con el motor del entrenamiento libre (diana e impactos incluidos).
+// Todos terminan en el mismo intento porque iniciar_intento_equipo (en la base) los une al abierto de su equipo, aunque empiecen a la vez.
+// La fila guarda format ('mixto' o 'equipo'), team_id y team_session_id. No entra en récords, liga, torneo ni plan.
+const BT_EQ_KIND={mixto:'Mixto',varonil:'Varonil',femenil:'Femenil'}, BT_EQ_CAT={sub14:'Sub 14',sub16:'Sub 16',sub18:'Sub 18',sub21:'Sub 21',sub25:'Sub 25',mayores:'Mayores'}, BT_EQ_BOW={recurvo:'Recurvo',compuesto:'Compuesto',barebow:'Bare bow',tradicional:'Tradicional'};
+let btEq={teams:[],id:null,g:null,loading:false,starting:false,err:''};
+function btTeamTag(T){ return (T.kind==='mixto'?'Mixto':'Equipo')+' · '+(T.name||''); }
+async function btRpc(name, body){
+  let tok=window._supabaseToken||'';
+  try{ const r=await window._supabaseClient.auth.getSession(); if(r && r.data && r.data.session && r.data.session.access_token) tok=r.data.session.access_token; }catch(e){}
+  const res=await fetch('https://axaiyaflubssaghvhefe.supabase.co/rest/v1/rpc/'+name,{method:'POST',headers:{apikey:window._supabaseAnonKey||'',Authorization:'Bearer '+tok,'Content-Type':'application/json'},body:JSON.stringify(body||{})});
+  if(!res.ok){ let m=''; try{ m=(await res.json()).message||''; }catch(e){} const e=new Error(m||('HTTP '+res.status)); e.serverMsg=m; e.status=res.status; throw e; }
+  return res.status===204 ? null : res.json();
+}
+function btEqPaint(){
+  const list=document.getElementById('bt-eq-list'), T=btEq.teams;
+  document.getElementById('bt-eq-load').style.display=btEq.loading?'block':'none';
+  document.getElementById('bt-eq-empty').style.display=(!btEq.loading && !btEq.err && !T.length)?'block':'none';
+  const er=document.getElementById('bt-eq-err'); er.style.display=btEq.err?'block':'none';
+  er.innerHTML=btEq.err?(btEsc(btEq.err)+(btEq.teams.length?'':' <button type="button" class="bt-btn" style="margin-top:8px" onclick="btShowEquipo()">Reintentar</button>')):'';
+  list.innerHTML=T.map(function(t){
+    const partners=(t.members||[]).filter(function(x){ return x.user_id!==window._supabaseUserId; }).map(function(x){ return x.display_name||'—'; }).join(' y ');
+    const on=t.team_id===btEq.id;
+    return '<button type="button" class="bt-eq-team" data-id="'+btEsc(t.team_id)+'" aria-pressed="'+on+'"><span class="n">'+btEsc(t.name)+'</span><span class="m">'+btEsc([BT_EQ_KIND[t.kind]||t.kind, BT_EQ_CAT[t.category]||t.category, BT_EQ_BOW[t.bow_type]||t.bow_type].join(' · ')+(partners?' · con '+partners:''))+'</span></button>';
+  }).join('');
+  document.querySelectorAll('#bt-eq-mods .bt-lib-opt').forEach(function(b){ const on=b.dataset.v===btEq.g; b.classList.toggle('act',on); b.setAttribute('aria-pressed',on?'true':'false'); });
+  const ready=!!btEq.id && !!btEq.g && !btEq.starting;
+  document.getElementById('bt-eq-go').disabled=!ready; document.getElementById('bt-eq-go').textContent=btEq.starting?'Iniciando…':'Empezar';
+  document.getElementById('bt-eq-need').style.display=(btEq.id && btEq.g)?'none':'block';
+}
+window.btShowEquipo=async function(){
+  btEq={teams:[],id:null,g:null,loading:true,starting:false,err:''}; btEqPaint(); btShowS('bt-s-equipo'); btScrollTo('bt-s-equipo');
+  try{
+    const rows=await btRpc('mis_equipos',{}); btEq.teams=Array.isArray(rows)?rows:[];
+    if(btEq.teams.length===1) btEq.id=btEq.teams[0].team_id;
+  }catch(e){ btEq.err=(e && e.serverMsg) ? e.serverMsg : 'No se pudieron cargar tus equipos. Revisa tu conexión e inténtalo de nuevo.'; }
+  btEq.loading=false; btEqPaint();
+};
+window.btEqPick=function(id){ btEq.id=id; btEq.err=''; btEqPaint(); };
+window.btEqMod=function(g){ btEq.g=g; btEqPaint(); };
+document.addEventListener('click',function(e){ const b=e.target.closest && e.target.closest('#bt-eq-list .bt-eq-team'); if(b) btEqPick(b.dataset.id); });
+window.btStartEquipo=async function(){
+  const T=btEq.teams.find(function(t){ return t.team_id===btEq.id; });
+  if(!T || !btEq.g || btEq.starting) return;
+  btEq.starting=true; btEq.err=''; btEqPaint();
+  try{
+    const tsid=await btRpc('iniciar_intento_equipo',{equipo:T.team_id});
+    const mode=btEq.g+'-libre-2x4', m=btRegLibre(mode); if(!m || !tsid) throw new Error('intento');
+    btCurMode=mode;
+    btState={active:true,mode:mode,g:m.g,rondas:m.rondas,apR:m.apR,vals:m.vals,sp:m.sp,ends:Array.from({length:m.rondas},()=>[]),cur:0,slot:0,max:m.max,face:btSessionFace(mode),impacts:[],
+      team:{id:T.team_id,name:T.name,kind:T.kind,tsid:String(tsid)}};
+    btEq.starting=false; btShowS('bt-s-sesion'); btRenderEnd();
+  }catch(e){ btEq.starting=false; btEq.err=(e && e.serverMsg) ? e.serverMsg : 'No se pudo iniciar el intento. Revisa tu conexión e inténtalo de nuevo.'; btEqPaint(); }
+};
+// Tras guardar: quién falta, o el total del equipo cuando todos guardaron
+async function btEqAfterSave(s){
+  try{
+    const rows=await btRpc('resumen_intento_equipo',{intento:s.team_session_id}); if(!Array.isArray(rows)) return;
+    const falta=rows.filter(function(r){ return !r.saved; });
+    const tot=rows.reduce(function(a,r){ return a+Number(r.total||0); },0), arr=rows.reduce(function(a,r){ return a+Number(r.arrow_count||0); },0);
+    const msg = falta.length ? 'Tu parte quedó guardada. Falta '+falta.map(function(r){ return r.display_name||'un integrante'; }).join(' y ')+'.'
+                             : 'Equipo completo: '+tot+' puntos en '+arr+' flechas'+(arr>0?' ('+(tot/arr).toFixed(2)+' por flecha)':'')+'.';
+    if(typeof showToast==='function') showToast(msg);
+  }catch(e){}
+}
+
 // ══════════ Borrador de la sesión en curso ══════════
 // El navegador del celular puede descartar y recargar la pestaña (al cambiar de app o por falta de memoria) y se perdía lo capturado.
 // Mientras hay una sesión en captura (con al menos una flecha) se guarda un borrador en ESTE dispositivo, aparte por usuario.
@@ -7843,7 +7958,7 @@ function btDraftSave(){
     const d={ v:1, uid:uid, savedAt:new Date().toISOString(), screen:(res && res.style.display==='block')?'resumen':'sesion',
       st:{ mode:st.mode, g:st.g, rondas:st.rondas, apR:st.apR, vals:st.vals, sp:st.sp, max:st.max, cur:st.cur, slot:st.slot, face:st.face||null,
            ends:st.ends.map(function(e){ return Array.from({length:st.apR},function(_,k){ return e[k]===undefined?null:e[k]; }); }),
-           impacts:st.impacts||[], libre:!!st.libre, ext:st.ext||null, fromResumen:!!st.fromResumen },
+           impacts:st.impacts||[], libre:!!st.libre, ext:st.ext||null, team:st.team||null, fromResumen:!!st.fromResumen },
       notes:(document.getElementById('bt-notes')||{}).value||'', setupNote:(document.getElementById('bt-setup-note')||{}).value||'',
       pend:{ league:window._cpPendingLeague||null, tournament:window._cpPendingTournament||null, plan:window._rtPendingPlanActivity||null } };
     localStorage.setItem(BT_DRAFT_KEY(uid),JSON.stringify(d));
@@ -7873,7 +7988,7 @@ function btDraftAsk(){
   btDraftAsked=true;
   const st=d.st, m=BT_MODES[st.mode];
   let n=0, pts=0; st.ends.forEach(function(e){ (e||[]).forEach(function(v){ if(v!==null && v!==undefined && v!==''){ n++; pts+=btAv(v); } }); });
-  const cat = st.libre ? ' · Entrenamiento libre' : (st.ext ? ' · Torneo externo: '+st.ext.name : '');
+  const cat = st.libre ? ' · Entrenamiento libre' : (st.ext ? ' · Torneo externo: '+st.ext.name : (st.team ? ' · '+btTeamTag(st.team) : ''));
   const where = d.screen==='resumen' ? 'Estabas en el resumen, a punto de guardar.' : 'Ibas en el end '+(Math.min(st.cur,st.rondas-1)+1)+' de '+st.rondas+'.';
   const pend=[]; if(d.pend && d.pend.league) pend.push('a una liga'); if(d.pend && d.pend.tournament) pend.push('a un torneo'); if(d.pend && d.pend.plan && d.pend.plan.type==='conteo') pend.push('a tu plan semanal');
   document.getElementById('bt-dr-b').innerHTML = '<b>'+btEsc((BT_GLABELS[st.g]||'')+' · '+m.lbl)+'</b>'+btEsc(cat)+'<br>'+btEsc(where)+' '+n+(n===1?' flecha':' flechas')+' · '+pts+' puntos.'+
@@ -7888,8 +8003,9 @@ function btDraftRestore(){
   const ends=s.ends.map(function(e){ const a=[]; (Array.isArray(e)?e:[]).forEach(function(v,k){ if(v!==null && v!==undefined && v!=='') a[k]=v; }); return a; });
   btCurMode=s.mode;
   btState={ active:true, mode:s.mode, g:s.g, rondas:s.rondas, apR:s.apR, vals:s.vals, sp:s.sp, max:s.max, ends:ends, cur:Math.min(Math.max(0,s.cur|0),s.rondas-1), slot:Math.max(0,s.slot|0),
-            face:s.face||null, impacts:Array.isArray(s.impacts)?s.impacts:[], libre:!!s.libre, ext:s.ext||undefined, fromResumen:!!s.fromResumen };
+            face:s.face||null, impacts:Array.isArray(s.impacts)?s.impacts:[], libre:!!s.libre, ext:s.ext||undefined, team:s.team||undefined, fromResumen:!!s.fromResumen };
   if(!btState.ext) delete btState.ext;
+  if(!btState.team) delete btState.team;
   document.getElementById('bt-notes').value=d.notes||''; const sn=document.getElementById('bt-setup-note'); if(sn) sn.value=d.setupNote||'';
   if(d.pend){                       // la sesión conserva a dónde se iba a enviar (liga, torneo o plan), si esos datos se perdieron al recargar
     if(d.pend.league && !window._cpPendingLeague) window._cpPendingLeague=d.pend.league;
@@ -8013,7 +8129,7 @@ function btRenderLegacy(){
 // Récords: siempre históricos (ignoran el lapso); respetan modalidad, categoría y arco.
 // Si ya llegaste al tope de un formato, cuenta cuántas veces lo has logrado (el reto pasa a ser cuántos tiras).
 function btRenderRecords(){
-  const fs=btFilt({noWindow:true}).filter(s=>s.src!=='libre');      // el entrenamiento libre no tiene formato fijo: no entra en los récords
+  const fs=btFilt({noWindow:true}).filter(s=>s.src!=='libre' && s.src!=='equipo');      // el entrenamiento libre no tiene formato fijo: no entra en los récords
   const rows=BT_RECORDS.filter(r=> btFMod==='all' ? r.all : r.g===btFMod);
   const MS=[0.5,0.75,0.9];     // hitos de la barra, como fracción del tope
   const rowHtml=r=>{
