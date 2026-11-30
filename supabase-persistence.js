@@ -393,6 +393,10 @@ window.supabaseSaveScore = function(session) {
   if (impacts && !face) { console.warn('supabaseSaveScore: impactos sin diana válida, se omiten'); impacts = null; }
   if (face)    payload.face    = face;
   if (impacts) payload.impacts = impacts;
+  // Mixto o equipo: los campos de equipo SOLO viajan cuando el formato no es individual. Una sesión individual manda exactamente el mismo cuerpo de siempre.
+  if (session.format && session.format !== 'individual' && session.team_id && session.team_session_id) {
+    payload.format = session.format; payload.team_id = session.team_id; payload.team_session_id = session.team_session_id;
+  }
 
   // Una sola inserción por sesión (scores no permite UPDATE). Si la base rechaza la fila por la diana o los impactos
   // (por ejemplo, porque falta correr la migración que acepta la diana F de Field), se reintenta UNA vez sin ellos:
@@ -429,6 +433,7 @@ window.supabaseSaveScore = function(session) {
 
 // Marca de versión: la Bitácora la consulta para avisar si este archivo es una versión anterior que descartaría los impactos.
 window.supabaseSaveScore.supportsImpacts = true;
+window.supabaseSaveScore.supportsTeams = true;     // la Bitácora se niega a guardar una sesión de equipo si esto no existe (se guardaría como individual en silencio)
 window.supabaseSaveScore.supportsFieldFace = true;   // acepta la diana 'F' (Field)
 window.supabaseSaveScore.supportsTripleFace = true;  // acepta la diana 'T' (Indoor, tres caras) y la cara de cada impacto
 window.supabaseSaveScore.lastPartial = false;        // true si la última sesión se guardó sin diana (la base rechazó esos campos)
@@ -488,6 +493,7 @@ window.supabaseLoadScores = function(opts) {
         ends: r.ends || [], notes: r.notes || '',
         setup_id: r.setup_id || null, setup_note: r.setup_note || null,
         impacts: Array.isArray(r.impacts) ? r.impacts : null,
+        format: r.format || 'individual', team_id: r.team_id || null, team_session_id: r.team_session_id || null,
         face: r.face || null,
       };
     });
