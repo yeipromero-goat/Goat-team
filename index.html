@@ -15124,6 +15124,19 @@ html.co-claro .sidebar{background:rgba(20,20,20,0.96)}
 .co-adj{display:flex;gap:8px;padding:6px 0;font-size:13px;color:var(--co-ink-2);border-bottom:1px solid var(--co-hair)}
 .co-adj:last-child{border-bottom:none}
 .co-adj b{color:#c9b8ff;white-space:nowrap}
+.co-more{margin:0 0 8px}
+.co-more>summary{cursor:pointer;padding:8px 2px;font-size:13px;font-weight:700;color:var(--co-ink-2);list-style:none}
+.co-more>summary::-webkit-details-marker{display:none}
+.co-more>summary::before{content:'▸ '}
+.co-more[open]>summary::before{content:'▾ '}
+.co-more>summary:focus-visible{outline:2px solid #e0b25a;outline-offset:2px;border-radius:6px}
+.co-imp-cov{margin:0 0 8px;font-size:12px;line-height:1.4;color:var(--co-ink-3)}
+.co-imp-wrap{margin:8px auto 4px;max-width:340px}
+.co-imp-wrap svg{display:block;width:100%;height:auto}
+.co-imp-dl{margin:8px 0 0;display:grid;gap:6px}
+.co-imp-dl>div{display:flex;flex-direction:column;padding:8px 10px;border:1px solid var(--co-hair);border-radius:10px;background:var(--co-card)}
+.co-imp-dl dt{font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--co-ink-3)}
+.co-imp-dl dd{margin:2px 0 0;font-size:13px;color:var(--co-ink);overflow-wrap:anywhere}
 /* ── aviso ── */
 .co-toast{position:fixed;bottom:84px;left:50%;transform:translateX(-50%) translateY(70px);opacity:0;visibility:hidden;max-width:calc(100% - 32px);box-sizing:border-box;padding:11px 18px;border-radius:14px;background:#182440;border:2px solid #fffffc;color:#fff;font-size:14px;font-weight:700;text-align:center;z-index:5000;transition:transform .25s ease,opacity .25s ease,visibility .25s;pointer-events:none}
 .co-toast.show{transform:translateX(-50%) translateY(0);opacity:1;visibility:visible}
@@ -15222,12 +15235,6 @@ html.co-claro .sidebar{background:rgba(20,20,20,0.96)}
         <div class="co-stat"><div class="co-stat-v" id="co-stat-avg">—</div><div class="co-stat-l">Prom. p/f</div><div class="co-stat-s" id="co-stat-avg-s"></div></div>
         <div class="co-stat"><div class="co-stat-v" id="co-stat-best">—</div><div class="co-stat-l">Mejor p/f</div><div class="co-stat-s" id="co-stat-best-s"></div></div>
         <div class="co-stat"><div class="co-stat-v" id="co-stat-sessions">—</div><div class="co-stat-l">Sesiones</div><div class="co-stat-s" id="co-stat-sessions-s"></div></div>
-      </div>
-
-      <div class="co-card" id="co-trend-card">
-        <div class="co-card-h"><div class="co-card-t">Tendencia en puntos por flecha</div><span class="co-delta" id="co-trend-delta"></span></div>
-        <div class="co-chart" id="co-chart"></div>
-        <div class="co-legend" id="co-legend"></div>
       </div>
 
       <div class="co-hd co-hd-row">
@@ -15385,7 +15392,7 @@ const S = {
   pageN:{stats:CO_LIST, tr:CO_LIST, teams:CO_LIST},
   fmts:new Set(FMT_ALL), teams:[], members:[], byTeam:new Map(), archMap:new Map(), noTeamCols:false, noTeams:false, tf:{kind:'',cat:'',inactive:false}, ts:null, openTeam:null,
   days:90, discs:new Set(DISC_ORDER), srcs:new Set(SRC_ALL), sort:'avg',
-  sub:'stats', open:null, af:null, eq:{}, week:0, tr:{}, trLoading:false, trErr:null
+  sub:'stats', open:null, af:null, eq:{}, imp:{}, mo:{}, week:0, tr:{}, trLoading:false, trErr:null
 };
 
 // ── Utilidades ───────────────────────────────────────────
@@ -15494,7 +15501,7 @@ async function coLoad(force){
     S.byUid = new Map();
     rows.sort((a,b)=>(b.date?b.date.getTime():0)-(a.date?a.date.getTime():0)).forEach(r=>{ if(!S.byUid.has(r.uid)) S.byUid.set(r.uid,[]); S.byUid.get(r.uid).push(r); });
     S.byTeam = new Map(); rows.forEach(r=>{ if(r.teamId){ if(!S.byTeam.has(r.teamId)) S.byTeam.set(r.teamId, []); S.byTeam.get(r.teamId).push(r); } });
-    S.tr = {}; S.eq = {};
+    S.tr = {}; S.eq = {}; S.imp = {};
     S.at = Date.now(); S.loaded = true;
   }catch(e){
     if(S.loaded){ S.gate = null; coToast('No se pudo actualizar. Se muestran los últimos datos.', false); }   // ya había datos: no se esconden
@@ -15684,14 +15691,6 @@ function coRenderStats(){
   if(S.truncated.length) note += `<div class="co-note">Hay muchas sesiones de ${coEsc(S.truncated.join(', '))}: se cargaron solo las más recientes, así que las cifras pueden estar incompletas.</div>`;
   $('co-note').innerHTML = note;
 
-  // Tendencia (puntos por flecha, por modalidad)
-  const lines = coLines(arch.flatMap(p=>coRowsOf(p.user_id, g)));
-  $('co-chart').innerHTML = coChartSVG(lines);
-  $('co-legend').innerHTML = lines.map(coLegendItem).join('');
-  const dEl = $('co-trend-delta');
-  if(lines.length===1 && lines[0].pts.length>1){ const d = lines[0].pts[lines[0].pts.length-1].v - lines[0].pts[0].v; dEl.textContent = d>0?'↑ +'+d.toFixed(2):d<0?'↓ '+d.toFixed(2):'→ estable'; dEl.className = 'co-delta '+(d>0?'co-up':d<0?'co-dn':''); }
-  else { dEl.textContent=''; dEl.className='co-delta'; }
-
   // Lista
   const oneDisc = S.discs.size===1 && S.sort!=='ses';
   const key = x => S.sort==='best' ? x.a.best : S.sort==='ses' ? x.a.sess : x.a.avg;
@@ -15753,12 +15752,13 @@ function coChartSVG(lines){
 // ── Detalle de un arquero ────────────────────────────────
 window.coOpenArcher = function(uid){
   const p = S.archers.find(a=>a.user_id===uid); if(!p) return;
-  S.open = uid; S.af = {days:S.days, discs:new Set(S.discs), srcs:new Set(S.srcs), fmts:new Set(S.fmts)};
-  coRenderArcher(); coOpenSheet('co-sh-archer'); coLoadEquip(uid);
+  S.open = uid; S.af = {days:S.days, discs:new Set(S.discs), srcs:new Set(S.srcs), fmts:new Set(S.fmts), face:null};
+  coRenderArcher(); coOpenSheet('co-sh-archer'); coLoadEquip(uid); coLoadImpacts(uid);
 };
 window.coArcherSet = function(kind, val){
   const f = S.af; if(!f) return;
   if(kind==='days') f.days = +val;
+  if(kind==='face') f.face = val;
   if(kind==='disc'){ if(f.discs.has(val)){ if(f.discs.size>1) f.discs.delete(val); else return; } else f.discs.add(val); }
   if(kind==='fmt'){ if(f.fmts.has(val)){ if(f.fmts.size>1) f.fmts.delete(val); else return; } else f.fmts.add(val); }
   if(kind==='src'){ if(f.srcs.has(val)){ if(f.srcs.size>1) f.srcs.delete(val); else return; } else f.srcs.add(val); }
@@ -15784,6 +15784,8 @@ function coRenderArcher(){
       <button type="button" class="co-x" onclick="coCloseSheet('co-sh-archer')" aria-label="Cerrar">✕</button>
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">${p.bow_type?`<span class="co-bow ${coEsc(p.bow_type)}">${coEsc(BOW_LABELS[p.bow_type]||p.bow_type)}</span>`:''}${p.gender?`<span class="co-tag">${p.gender==='varonil'?'Varonil':'Femenil'}</span>`:''}</div>
+    <div class="co-lbl">Equipo y ajustes</div>
+    <div id="co-eq" style="margin-bottom:12px"></div>
     <div class="co-statrow" style="grid-template-columns:repeat(3,1fr)">
       <div class="co-stat"><div class="co-stat-v">${f2(a.avg)}</div><div class="co-stat-l">Prom. p/f</div></div>
       <div class="co-stat"><div class="co-stat-v">${f2(a.best)}</div><div class="co-stat-l">Mejor p/f</div></div>
@@ -15797,12 +15799,12 @@ function coRenderArcher(){
     ${cmp}
     <div class="co-lbl">Tendencia en puntos por flecha</div>
     <div class="co-chart" id="co-a-chart">${coChartSVG(lines)}</div><div class="co-legend">${lines.map(coLegendItem).join('')}</div>
+    <div class="co-lbl" style="margin-top:14px">Agrupación de impactos</div>
+    <div id="co-imp"></div>
     <div class="co-lbl" style="margin-top:14px">Últimas sesiones</div>
     <div>${sess}</div>
-    <div class="co-lbl" style="margin-top:14px">Equipo y ajustes</div>
-    <div id="co-eq"></div>
     <div style="margin-top:14px"><button type="button" class="co-btn-s" data-plan="${coEsc(uid)}">Ver su plan semanal</button></div>`;
-  coRenderEquip(uid);
+  coRenderEquip(uid); coRenderImpacts(uid);
 }
 
 // Equipo y ajustes: pide con token vigente y distingue "no hay" de "no se pudo leer"
@@ -15838,7 +15840,7 @@ function coRenderEquip(uid){
   if(st.state==='empty'){ el.innerHTML = '<div class="co-empty" style="margin:0">Sin equipo registrado.</div>'; return; }
   const p = S.archers.find(a=>a.user_id===uid), activeId = p && p.active_setup_id;
   const BN = BOW_LABELS;
-  let h = st.setups.map(s=>{
+  const cards = st.setups.map(s=>{
     let stab = '';
     if(s.stabilizer_config){ try{
       const sc = typeof s.stabilizer_config==='string' ? JSON.parse(s.stabilizer_config) : s.stabilizer_config, rows = [];
@@ -15847,9 +15849,113 @@ function coRenderEquip(uid){
     }catch(e){} }
     return `<div class="co-eq"><div class="co-eq-h"><span>${coEsc(s.name||BN[s.bow_type]||s.bow_type||'Equipo')}${s.id===activeId?' <span class="co-tag">Activo</span>':''}</span><span class="co-eq-d">${coEsc(coMonthYear(s.active_from))} → ${s.active_until?coEsc(coMonthYear(s.active_until)):'hoy'}</span></div>
       <div class="co-eq-f">${coEquipFields(s).map(([l,v])=>`<span>${coEsc(l)} <b>${coEsc(v)}</b></span>`).join('')}</div>${stab}${s.notes?`<div class="co-eq-n">${coEsc(s.notes)}</div>`:''}</div>`;
-  }).join('');
-  if(st.adjs.length) h += `<div class="co-lbl" style="margin-top:10px">Ajustes recientes</div>` + st.adjs.map(a=>{ const d = coToDate(a.adjusted_at); return `<div class="co-adj"><b>◆ ${coEsc(d?d.toLocaleDateString('es-MX',{day:'numeric',month:'short'}):'')}</b><span>${coEsc(a.note)}</span></div>`; }).join('');
+  });
+  // Este bloque va ARRIBA del detalle: el equipo activo (o el más reciente) y los 3 últimos ajustes a la vista; lo demás, plegado.
+  const act = Math.max(0, st.setups.findIndex(s=>s.id===activeId));
+  const more = (k, title, body) => `<details class="co-more" data-k="${k}" ${S.mo[k]?'open':''} ontoggle="coMoreTog(this)"><summary>${title}</summary>${body}</details>`;
+  let h = cards[act] || '';
+  if(cards.length>1) h += more('old', `Equipos anteriores (${cards.length-1})`, cards.filter((_,i)=>i!==act).join(''));
+  const adjOne = a => { const d = coToDate(a.adjusted_at); return `<div class="co-adj"><b>◆ ${coEsc(d?d.toLocaleDateString('es-MX',{day:'numeric',month:'short'}):'')}</b><span>${coEsc(a.note)}</span></div>`; };
+  if(st.adjs.length){
+    h += `<div class="co-lbl" style="margin-top:10px">Ajustes recientes</div>` + st.adjs.slice(0,3).map(adjOne).join('');
+    if(st.adjs.length>3) h += more('adj', `Más ajustes (${st.adjs.length-3})`, st.adjs.slice(3).map(adjOne).join(''));
+  }
   el.innerHTML = h;
+}
+window.coMoreTog = el => { S.mo[el.dataset.k] = el.open; };
+
+// ── Agrupación de impactos ──────────────────────────────
+// Cada sesión guarda su diana (A, B, F o T) y los impactos {x,y} normalizados al radio exterior de esa diana: (0,0) es el centro, x a la derecha, y hacia arriba.
+// En la diana triple (T) cada impacto trae s: en cuál de las tres caras cayó. Los tiros fuera de la diana (M) NO se guardan como impacto:
+// la agrupación describe solo los que pegaron en el blanco. Se piden aparte (pesan) y solo del arquero abierto.
+const IMP_LIMIT = 200;
+const IMP_FACES = {
+  A:{n:6,  top:10, rings:[[5,'blue'],[6,'blue'],[7,'red'],[8,'red'],[9,'gold'],[10,'gold']]},
+  B:{n:10, top:10, rings:[[1,'white'],[2,'white'],[3,'black'],[4,'black'],[5,'blue'],[6,'blue'],[7,'red'],[8,'red'],[9,'gold'],[10,'gold']]},
+  F:{n:5,  top:5,  rings:[[1,'black'],[2,'black'],[3,'black'],[4,'black'],[5,'gold']]},
+  T:{n:5,  top:10, rings:[[6,'blue'],[7,'red'],[8,'red'],[9,'gold'],[10,'gold']]}
+};
+const IMP_COL = {blue:'#5ab4d6', red:'#e03030', gold:'#e8c800', black:'#323232', white:'#ffffff'};
+const IMP_ONE = [{cx:150, cy:150, R:140}];
+const IMP_LAYOUT = {T:[{cx:78,cy:213,R:67,lx:12,ly:292,la:'start'}, {cx:150,cy:85,R:67,lx:236,ly:40,la:'start'}, {cx:222,cy:213,R:67,lx:288,ly:292,la:'end'}]};
+const IMP_NAMES = {A:'Outdoor · anillos 5 a 10', B:'Outdoor · anillos 1 a 10', T:'Indoor · triple', F:'Field'};
+const impSpots = k => IMP_LAYOUT[k] || IMP_ONE;
+const impSpot = (k, p) => { const sp = impSpots(k); return sp[(p.s>=0 && p.s<sp.length) ? (p.s|0) : 0]; };
+async function coLoadImpacts(uid){
+  S.imp[uid] = {state:'loading'}; if(S.open===uid) coRenderImpacts(uid);
+  try{
+    const sel = 'session_date,mode,group_name,face,impacts,setup_note' + (S.noTeamCols ? '' : ',format');
+    const rows = await coGet(`/rest/v1/scores?user_id=eq.${encodeURIComponent(uid)}&impacts=not.is.null&select=${sel}&order=session_date.desc&limit=${IMP_LIMIT}`);
+    if(!Array.isArray(rows)) throw new Error('respuesta inesperada');
+    S.imp[uid] = {state:'ok', rows: rows.map(coImpRow).filter(Boolean), truncated: rows.length>=IMP_LIMIT};
+  }catch(e){ S.imp[uid] = {state:'error', status:e.status}; }
+  if(S.open===uid) coRenderImpacts(uid);
+}
+function coImpRow(s){
+  if(!Array.isArray(s.impacts)) return null;
+  const pts = s.impacts.filter(p=>p && typeof p.x==='number' && typeof p.y==='number' && isFinite(p.x) && isFinite(p.y));
+  if(!pts.length) return null;
+  return {src: srcOfScore(s), disc: coNormDisc(s.group_name), format: s.format||'individual', date: coToDate(s.session_date), face: IMP_FACES[s.face] ? s.face : 'A', pts};
+}
+// Descriptivas: centro del grupo, radio medio alrededor de ese centro y desviación horizontal y vertical, todo como fracción del radio de la diana
+function coImpStats(pts){
+  const n = pts.length, mx = pts.reduce((a,p)=>a+p.x,0)/n, my = pts.reduce((a,p)=>a+p.y,0)/n;
+  return {n, mx, my, mr: pts.reduce((a,p)=>a+Math.hypot(p.x-mx,p.y-my),0)/n, sx: Math.sqrt(pts.reduce((a,p)=>a+(p.x-mx)**2,0)/n), sy: Math.sqrt(pts.reduce((a,p)=>a+(p.y-my)**2,0)/n)};
+}
+function impFaceOne(key, cx, cy, R){
+  const face = IMP_FACES[key], n = face.n, sc = R/140, small = sc<1; let h = '';
+  face.rings.forEach(([k,c])=>{ const dark = c==='black';
+    h += `<circle cx="${cx}" cy="${cy}" r="${(R*(face.top+1-k)/n).toFixed(1)}" fill="${IMP_COL[c]}" stroke="${dark?'#ffffff':'#1b2743'}" stroke-opacity="${dark?0.8:0.55}" stroke-width="${small?0.5:0.8}"/>`; });
+  h += `<circle cx="${cx}" cy="${cy}" r="${(R/(2*n)).toFixed(1)}" fill="none" stroke="#1b2743" stroke-opacity="0.45" stroke-width="${small?0.4:0.6}"/>`;
+  const a = 4*sc; h += `<path d="M${+(cx-a).toFixed(2)} ${cy}h${+(2*a).toFixed(2)}M${cx} ${+(cy-a).toFixed(2)}v${+(2*a).toFixed(2)}" stroke="#1b2743" stroke-opacity="0.6" stroke-width="${small?0.5:0.8}"/>`;
+  face.rings.forEach(([k,c])=>{
+    if(key==='T' && k===10) return;
+    let mid = (face.top+1-k)/n - 1/(2*n); if(key==='F' && k===5) mid = 0.15;
+    h += `<text x="${(cx+R*mid).toFixed(1)}" y="${+(cy+3*(small?0.6:1)).toFixed(1)}" font-size="${small?5:(n===10?7.5:9)}" text-anchor="middle" fill="${c==='black'?'#ffffff':'#1b2743'}" fill-opacity="0.85" font-family="DM Sans,sans-serif">${k}</text>`; });
+  if(key==='F') h += `<text x="${cx+8.5}" y="${cy+3}" font-size="9" text-anchor="middle" fill="#1b2743" fill-opacity="0.85" font-family="DM Sans,sans-serif">6</text>`;
+  return h;
+}
+function impFaceSVG(key, pts, st){
+  const mk = key==='T' ? 0.7 : 1, f = v => +(v*mk).toFixed(2), sp = impSpots(key); let h = '';
+  sp.forEach(q=>{ h += impFaceOne(key, q.cx, q.cy, q.R); });
+  if(sp.length>1) sp.forEach((q,i)=>{ h += `<text x="${q.lx}" y="${q.ly}" text-anchor="${q.la}" font-size="26" font-weight="700" font-family="DM Sans,sans-serif" fill="rgba(255,255,255,0.72)">${i+1}</text>`; });
+  pts.forEach(p=>{ const q = impSpot(key,p);
+    h += `<circle class="imp" data-x="${p.x}" data-y="${p.y}" data-s="${sp.indexOf(q)}" cx="${(q.cx+p.x*q.R).toFixed(1)}" cy="${(q.cy-p.y*q.R).toFixed(1)}" r="${f(3.2)}" fill="#182440" stroke="#fffffc" stroke-width="${f(1)}"/>`; });
+  if(sp.length===1 && st.n>0){       // centro y radio medio del grupo (en la diana triple no se dibujan: serían tres marcas iguales)
+    const q = sp[0], X = (q.cx+st.mx*q.R).toFixed(1), Y = (q.cy-st.my*q.R).toFixed(1), r = (st.mr*q.R).toFixed(1), c = 5;
+    h += `<circle class="grp" cx="${X}" cy="${Y}" r="${r}" fill="none" stroke="#182440" stroke-opacity="0.6" stroke-width="3.4"/><circle class="grp" cx="${X}" cy="${Y}" r="${r}" fill="none" stroke="#fffffc" stroke-width="1.6" stroke-dasharray="5 3"/>`;
+    h += `<path class="ctr" d="M${(+X-c).toFixed(1)} ${Y}h${2*c}M${X} ${(+Y-c).toFixed(1)}v${2*c}" stroke="#182440" stroke-width="4.2" stroke-linecap="round"/><path class="ctr" d="M${(+X-c).toFixed(1)} ${Y}h${2*c}M${X} ${(+Y-c).toFixed(1)}v${2*c}" stroke="#fffffc" stroke-width="2" stroke-linecap="round"/>`;
+  }
+  return `<svg id="co-imp-svg" viewBox="0 0 300 300" role="img" aria-label="Dispersión de ${pts.length} impacto${pts.length===1?'':'s'}, ${coEsc(IMP_NAMES[key])}" data-face="${key}">${h}</svg>`;
+}
+function coRenderImpacts(uid){
+  const el = $('co-imp'); if(!el) return; const st = S.imp[uid] || {state:'loading'}, f = S.af;
+  if(st.state==='loading'){ el.innerHTML = '<div class="co-skel" style="height:120px"></div>'; return; }
+  if(st.state==='error'){
+    const perm = st.status===401 || st.status===403;
+    el.innerHTML = `<div class="co-note err">${perm ? 'No tienes permiso para ver los impactos de este arquero.' : 'No se pudieron cargar los impactos.'}${perm?'':` <button type="button" class="co-btn-sm" style="margin-left:6px" data-impretry="${coEsc(uid)}">Reintentar</button>`}</div>`; return;
+  }
+  if(f.discs.size===1 && f.discs.has('3d')){ el.innerHTML = '<div class="co-empty" style="margin:0">La agrupación no aplica a 3D: no usa diana.</div>'; return; }
+  if(!st.rows.length){ el.innerHTML = '<div class="co-empty" style="margin:0">Todavía no hay impactos registrados. Se guardan cuando el arquero captura tocando la diana en Puntuaciones.</div>'; return; }
+  const rows = st.rows.filter(r=>coPass(r,f) && r.disc!=='3d');
+  const elig = coRowsOf(uid,f).filter(r=>r.fromScores && r.disc!=='3d' && r.arrows>0).length;
+  const cov = elig>=rows.length ? `${rows.length} de ${elig} sesion${elig===1?'':'es'} con diana ${rows.length===1?'trae':'traen'} impactos.` : `${rows.length} sesion${rows.length===1?'':'es'} con impactos.`;
+  const trunc = st.truncated ? ' Se leen las '+IMP_LIMIT+' sesiones con impactos más recientes.' : '';
+  if(!rows.length){ el.innerHTML = `<div class="co-imp-cov">${coEsc(cov+trunc)}</div><div class="co-empty" style="margin:0">Sin impactos con estos filtros.</div>`; return; }
+  const cnt = {}; rows.forEach(r=>{ cnt[r.face] = (cnt[r.face]||0) + r.pts.length; });
+  const faces = Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a] || a.localeCompare(b)), sel = (f.face && cnt[f.face]) ? f.face : faces[0];
+  const mine = rows.filter(r=>r.face===sel), pts = mine.flatMap(r=>r.pts), s = coImpStats(pts), n = IMP_FACES[sel].n;
+  const p2 = v => (v*100).toFixed(2) + ' %', dx = s.mx>=0 ? 'a la derecha' : 'a la izquierda', dy = s.my>=0 ? 'arriba' : 'abajo';
+  const chips = faces.length>1 ? `<div class="co-chips" id="co-imp-faces">${faces.map(k=>`<button type="button" class="co-chip" data-face="${k}" aria-pressed="${k===sel}" onclick="coArcherSet('face','${k}')">${coEsc(IMP_NAMES[k])} (${cnt[k]})</button>`).join('')}</div>` : `<div class="co-imp-cov" id="co-imp-faces">${coEsc(IMP_NAMES[sel])}</div>`;
+  el.innerHTML = `<div class="co-imp-cov">${coEsc(cov+trunc)}</div>${chips}
+    <div class="co-imp-wrap">${impFaceSVG(sel, pts, s)}</div>
+    ${pts.length<3 ? '<div class="co-imp-cov">Con menos de 3 impactos la agrupación todavía no dice mucho.</div>' : ''}
+    <dl class="co-imp-dl" id="co-imp-dl">
+      <div><dt>Impactos</dt><dd data-k="n">${s.n} en ${mine.length} sesion${mine.length===1?'':'es'}</dd></div>
+      <div><dt>Centro del grupo</dt><dd data-k="cen">${p2(Math.hypot(s.mx,s.my))} del radio de la diana · ${p2(Math.abs(s.mx))} ${dx} · ${p2(Math.abs(s.my))} ${dy}</dd></div>
+      <div><dt>Radio medio del grupo</dt><dd data-k="rad">${p2(s.mr)} del radio de la diana (${(s.mr*n).toFixed(2)} anillos)</dd></div>
+      <div><dt>Dispersión (desviación)</dt><dd data-k="sd">Horizontal ${p2(s.sx)} · vertical ${p2(s.sy)}</dd></div>
+    </dl>`;
 }
 
 // ── Entrenamientos ───────────────────────────────────────
@@ -16088,6 +16194,7 @@ document.addEventListener('click', function(e){
   const up = e.target.closest('[data-unpick]'); if(up && S.ts){ S.ts.picked = S.ts.picked.filter(u=>u!==up.dataset.unpick); S.ts.err = ''; coRenderTeamPicker(); return; }
   const pb = e.target.closest('[data-plan]'); if(pb){ coTrOpenAthlete(pb.dataset.plan); return; }
   const eq = e.target.closest('[data-eqretry]'); if(eq){ coLoadEquip(eq.dataset.eqretry); return; }
+  const ir = e.target.closest('[data-impretry]'); if(ir){ coLoadImpacts(ir.dataset.impretry); return; }
   const retry = e.target.closest('#co-retry'); if(retry){ coLoad(true); return; }
   if(e.target.closest('#co-tr-retry')){ const {wMon}=coWeekBounds(S.week); delete S.tr[wMon]; coTrEnsure(); return; }
   const qk = e.target.closest('[data-qk]'); if(qk){ if(!qk.disabled) coSetQuick(qk.dataset.qk, qk.dataset.qv); return; }
