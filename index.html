@@ -6507,7 +6507,7 @@ function btUpdTot(){
   let t=0,n=0,sp=0;
   btState.ends.forEach(e=>e.forEach(v=>{t+=btAv(v);if(v&&v!=='')n++;if(btIsSp(btState.g,v))sp++;}));
   document.getElementById('bt-st').textContent=t;
-  document.getElementById('bt-sa').textContent=n>0?(t/n).toFixed(1):'—';
+  document.getElementById('bt-sa').textContent=n>0?(t/n).toFixed(2):'—';
   document.getElementById('bt-sx').textContent=sp;
   btState._t=t;btState._n=n;btState._sp=sp;
 }
@@ -6562,7 +6562,7 @@ function btShowResumen(){
   badge.textContent=`${BT_GLABELS[st.g]} · ${m.lbl}`;
   badge.style.cssText=`background:${BT_COLORS[st.g]};color:#fff;border:none`;
   document.getElementById('bt-rt').textContent=st._t;
-  document.getElementById('bt-ra').textContent=st._n>0?(st._t/st._n).toFixed(1):'—';
+  document.getElementById('bt-ra').textContent=st._n>0?(st._t/st._n).toFixed(2):'—';
   document.getElementById('bt-rx').textContent=st._sp;
   document.getElementById('bt-rsp-lbl').textContent=btSpLabel(st.g);
   document.getElementById('bt-res-title').textContent = ed ? 'Editando · '+new Date(st.editDate).toLocaleDateString('es-MX',{day:'numeric',month:'short'}) : 'Resumen';
@@ -7117,7 +7117,7 @@ function btRenderH(){
       </div>
       <div style="text-align:right;flex-shrink:0;padding-left:8px">
         <div class="bt-num" style="font-size:18px;color:var(--bt-ink)">${s.total}${pct?`<span class="bt-muted" style="font-size:10px"> (${pct}%)</span>`:'  '}</div>
-        <div class="bt-muted" style="font-size:10px">${s.avg.toFixed(1)} p/f${spN?` · ${spN} ${btSpLabel(s.g)}`:''}</div>
+        <div class="bt-muted" style="font-size:10px">${s.avg.toFixed(2)} p/f${spN?` · ${spN} ${btSpLabel(s.g)}`:''}</div>
       </div>
       ${clk?'<span class="bt-chev" aria-hidden="true">›</span>':''}
     </div>`;
@@ -7135,9 +7135,9 @@ function btRenderStats(fs){
   const avgs=withN.map(s=>Number(s.avg)).filter(v=>isFinite(v));
   if(!withN.length||!avgs.length){ set('bt-st-avg','—'); set('bt-st-min','—'); set('bt-st-max','—'); return; }
   const tP=withN.reduce((a,s)=>a+s.total,0), tA=withN.reduce((a,s)=>a+s.n,0);
-  set('bt-st-avg',(tP/tA).toFixed(1));
-  set('bt-st-min',Math.min(...avgs).toFixed(1));
-  set('bt-st-max',Math.max(...avgs).toFixed(1));
+  set('bt-st-avg',(tP/tA).toFixed(2));
+  set('bt-st-min',Math.min(...avgs).toFixed(2));
+  set('bt-st-max',Math.max(...avgs).toFixed(2));
 }
 
 // Dianas. A = 6 anillos (5 a 10): compuesto outdoor. B = 10 anillos (1 a 10): recurvo y barebow outdoor.
@@ -7455,7 +7455,7 @@ function btOpenSession(id){
   if(btLocked(s)) h+='<div class="bt-muted" style="margin-top:6px">Esta sesión se envió a una liga o torneo: ya no se edita desde aquí.</div>';
   h+='<div class="bt-det-stats">'+
      stat(btEsc(s.total)+(pct!==null?' <small>'+pct+'%</small>':''), 'puntos')+
-     stat(s.n>0?Number(s.avg||0).toFixed(1):'—', 'por flecha')+
+     stat(s.n>0?Number(s.avg||0).toFixed(2):'—', 'por flecha')+
      stat(spN, btSpLabel(s.g))+
      stat(s.n||'—', 'flechas')+'</div></div>';
 
@@ -7764,7 +7764,7 @@ window.btOpenRecGraph=function(mode){
     }
     rows.forEach(x=>{
       btRgData[x.id]={ser:x.ser,s:x.s};
-      const sub=(x.s.max||m.max?x.s.total+'/'+(x.s.max||m.max):x.s.total+' pts')+' · '+Number(x.s.avg||0).toFixed(1)+' por flecha';
+      const sub=(x.s.max||m.max?x.s.total+'/'+(x.s.max||m.max):x.s.total+' pts')+' · '+Number(x.s.avg||0).toFixed(2)+' por flecha';
       h+='<div class="bt-rgc"><div class="bt-rgc-h"><div class="bt-rgc-t"><i class="bt-rg-cd" style="background:'+x.color+'"></i>'+btEsc(fmt(x.s))+'</div><div class="bt-rgc-s">'+btEsc(sub)+'</div></div>'+btRgChart(x.id,x.ser,N,lo,top,isFinite(x.s.avg)?Number(x.s.avg):null,x.color)+'<div class="bt-rgc-cap" id="bt-cap-'+x.id+'"></div></div>';
     });
   }
@@ -8030,6 +8030,20 @@ function btDraftRestore(){
   window.addEventListener('supabase-user-ready',btDraftAsk);
 })();
 
+// Ventana de tiempo de la gráfica de Progreso. La usan la gráfica (marcadores de ajuste) y la lista de notas, para que muestren LO MISMO.
+function btProgWindow(fs){
+  const now=Date.now(); let x0,x1;
+  if(btFRange){ x0=btFRange.from; x1=btFRange.to; }
+  else if(btFDays>0){ x0=now-btFDays*86400000; x1=now; }
+  else { const ts=(fs||[]).filter(s=>isFinite(Number(s.avg))&&s.n>0).map(s=>new Date(s.date).getTime()); x0=ts.length?Math.min(...ts):now-86400000; x1=ts.length?Math.max(...ts):now; }
+  if(x1<=x0) x1=x0+86400000;
+  return {x0:x0,x1:x1};
+}
+// Un ajuste cuenta si SU DÍA toca la ventana (no si las 12:00 caen dentro): una nota guardada a las 9 de la mañana debe verse de inmediato.
+function btAdjDay(a){ return a.adjusted_at ? new Date(String(a.adjusted_at).slice(0,10)+'T00:00:00').getTime() : NaN; }
+function btAdjInWindow(a,w){ const t0=btAdjDay(a); return isFinite(t0) && t0+86400000>=w.x0 && t0<=w.x1; }
+// Paso de las etiquetas del eje: una por décima mientras quepan (con el alto de la gráfica); si no, la menor separación que no las amontone
+function btTickStep(range,ph){ const max=Math.max(2,Math.floor(ph/16)); return [0.1,0.2,0.25,0.5,1,2,5].find(function(s){ return Math.round(range/s)+1<=max; })||5; }
 // Progreso: promedio por flecha de cada sesión, una línea por modalidad, sobre eje de tiempo real.
 function btDrawProgress(fs){
   const c=document.getElementById('bt-prog'); if(!c) return;
@@ -8037,7 +8051,7 @@ function btDrawProgress(fs){
   const W=c.clientWidth||340, H=230;
   c.width=Math.round(W*dpr); c.height=Math.round(H*dpr);
   const ctx=c.getContext('2d'); ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,W,H);
-  const L=36, Rm=12, T=10, B=26, pw=W-L-Rm, ph=H-T-B;
+  const L=40, Rm=12, T=10, B=26, pw=W-L-Rm, ph=H-T-B;      // L=40: las etiquetas ahora llevan dos decimales (10.00)
   const INK='rgba(27,39,67,0.6)', GRID='rgba(27,39,67,0.12)';
   c._adjHitboxes=[];
 
@@ -8045,22 +8059,18 @@ function btDrawProgress(fs){
   fs.forEach(s=>{ const v=Number(s.avg); if(!isFinite(v)||!(s.n>0)) return; (groups[s.g]=groups[s.g]||[]).push({t:new Date(s.date).getTime(), v}); });
   const keys=Object.keys(groups);
 
-  const now=Date.now(); let x0,x1;
-  if(btFRange){ x0=btFRange.from; x1=btFRange.to; }
-  else if(btFDays>0){ x0=now-btFDays*86400000; x1=now; }
-  else { const ts=keys.flatMap(k=>groups[k].map(p=>p.t)); x0=ts.length?Math.min(...ts):now-86400000; x1=ts.length?Math.max(...ts):now; }
-  if(x1<=x0) x1=x0+86400000;
+  const {x0,x1}=btProgWindow(fs);
 
   const vals=keys.flatMap(k=>groups[k].map(p=>p.v));
   let lo=8, hi=11;
   if(vals.length){ lo=Math.floor((Math.min(...vals)-0.05)*2)/2; hi=Math.ceil((Math.max(...vals)+0.05)*2)/2; if(hi-lo<1) hi=lo+1; }
-  const step=(hi-lo)>4?1:0.5;
+  const step=btTickStep(hi-lo,ph);
   const px=t=>L+(t-x0)/(x1-x0)*pw, py=v=>T+ph-(v-lo)/(hi-lo)*ph;
 
   ctx.font='10px "DM Sans",sans-serif'; ctx.textBaseline='middle'; ctx.textAlign='right';
-  for(let v=lo; v<=hi+1e-9; v+=step){
-    const y=py(v); ctx.strokeStyle=GRID; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(L,y); ctx.lineTo(W-Rm,y); ctx.stroke();
-    ctx.fillStyle=INK; ctx.fillText(v.toFixed(1), L-6, y);
+  for(let i=Math.ceil(lo/step-1e-9); i<=Math.floor(hi/step+1e-9); i++){
+    const v=i*step, y=py(v); ctx.strokeStyle=GRID; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(L,y); ctx.lineTo(W-Rm,y); ctx.stroke();
+    ctx.fillStyle=INK; ctx.fillText(v.toFixed(2), L-6, y);
   }
   const spanDays=(x1-x0)/86400000;
   const fmt=spanDays>400 ? {month:'short',year:'2-digit'} : {day:'numeric',month:'short'};
@@ -8092,8 +8102,8 @@ function btDrawProgress(fs){
   const byDate={};
   btAdjList().forEach(a=>{ if(!a.adjusted_at) return; const d=String(a.adjusted_at).slice(0,10); (byDate[d]=byDate[d]||[]).push(a.note); });
   Object.entries(byDate).forEach(([d,notes])=>{
-    const t=new Date(d+'T12:00:00').getTime();
-    if(t<x0||t>x1) return;
+    if(!btAdjInWindow({adjusted_at:d},{x0:x0,x1:x1})) return;
+    const t=Math.min(Math.max(new Date(d+'T12:00:00').getTime(),x0),x1);      // al mediodía, acotado a la ventana
     const x=px(t);
     ctx.setLineDash([2,3]); ctx.strokeStyle='rgba(154,136,221,0.55)'; ctx.lineWidth=1;
     ctx.beginPath(); ctx.moveTo(x,T); ctx.lineTo(x,T+ph-8); ctx.stroke(); ctx.setLineDash([]);
@@ -8143,10 +8153,10 @@ function btRenderRecords(){
     });
     const top = r.kind==='avg' ? r.perfect : r.max;
     const pct = best===null ? 0 : Math.min(100, best/top*100);
-    let lbl = best===null ? '—' : (r.kind==='avg' ? best.toFixed(1)+' p/f' : best+'/'+r.max);
+    let lbl = best===null ? '—' : (r.kind==='avg' ? best.toFixed(2)+' p/f' : best+'/'+r.max);
     if(topes>0) lbl += ' · <b>'+topes+(topes===1?' vez':' veces')+(r.kind==='avg'?' con prom. '+r.perfect:'')+'</b>';
     const falta = best===null ? null : Math.max(0, top-best);
-    const meta = best===null ? 'Sin registro' : (pct>=100 ? 'Tope' : Math.round(pct)+'% · faltan '+(r.kind==='avg'?falta.toFixed(1):Math.round(falta)));
+    const meta = best===null ? 'Sin registro' : (pct>=100 ? 'Tope' : Math.round(pct)+'% · faltan '+(r.kind==='avg'?falta.toFixed(2):Math.round(falta)));
     const dots = MS.map(m=>'<i class="bt-rec-dot'+(pct>=m*100?' done':'')+'" style="left:'+(m*100)+'%"></i>').join('');
     const chip = btEsc(r.chip)+(r.sub?'<small>'+btEsc(r.sub)+'</small>':'');
     const fg = btInkOn(BT_COLORS[r.g]);
@@ -8201,18 +8211,18 @@ function btAdjList(){
 function btRenderAdjNotes(){
   const el = document.getElementById('bt-adj-notes');
   if(!el) return;
-  const adjs = btAdjList().slice(0,5);
+  const w = btProgWindow(btLastFs), adjs = btAdjList().filter(function(a){ return btAdjInWindow(a,w); }).slice(0,5);      // solo lo que cae en el periodo de la gráfica
   if(!adjs.length){ el.innerHTML=''; return; }
   el.innerHTML = `
     <div style="margin-top:14px">
-      <div style="font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--bt-ink-4);margin-bottom:8px">Notas de equipo recientes</div>
+      <div style="font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--bt-ink-4);margin-bottom:8px">Notas de equipo en este periodo</div>
       ${adjs.map(a=>{
         const d = a.adjusted_at ? new Date(a.adjusted_at+'T12:00:00').toLocaleDateString('es-MX',{day:'numeric',month:'short'}) : '—';
         return `<div style="display:flex;align-items:flex-start;gap:8px;padding:8px 0;border-bottom:0.5px solid var(--bt-line-soft)">
           <div style="width:8px;height:8px;border-radius:50%;background:#9a88dd;flex-shrink:0;margin-top:3px"></div>
           <div style="flex:1;min-width:0">
             <div style="font-size:10px;color:var(--bt-ink-4);margin-bottom:2px">${d}</div>
-            <div style="font-size:12px;color:var(--bt-ink-2);line-height:1.4">${a.note||''}</div>
+            <div style="font-size:12px;color:var(--bt-ink-2);line-height:1.4">${btEsc(a.note||'')}</div>
           </div>
         </div>`;
       }).join('')}
@@ -14978,9 +14988,12 @@ html.co-claro .sidebar{background:rgba(20,20,20,0.96)}
 .co-btn-a{display:block;width:100%;min-height:50px;border:2px solid #b7791a;border-radius:12px;background:var(--co-amber);color:#182440;font-size:15px;font-weight:800;cursor:pointer;box-shadow:0 3px 8px rgba(27,39,67,0.25)}
 .co-btn-s{display:block;width:100%;min-height:46px;border:1.5px solid var(--co-line);border-radius:12px;background:transparent;color:var(--co-ink-2);font-size:14px;font-weight:700;cursor:pointer}
 /* ── control segmentado ── */
-.co-seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 14px}
-.co-seg button{min-height:46px;padding:10px 8px;border:2px solid var(--co-navy);border-radius:14px;background:var(--co-navy);color:#fff;font-size:14px;font-weight:700;cursor:pointer}
+/* tres secciones: Estadísticas, Entrenamientos y Equipos */
+.co-seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 14px}
+.co-app .co-seg button{min-height:46px;padding:10px 2px;font-size:13px;white-space:nowrap;border:2px solid var(--co-navy);border-radius:14px;background:var(--co-navy);color:#fff;font-size:14px;font-weight:700;cursor:pointer}
 .co-seg button[aria-pressed="true"]{background:#fffffc;color:#182440;border-color:#000}
+@media(max-width:380px){.co-app .co-seg{gap:6px}.co-app .co-seg button{font-size:11.5px;padding:10px 0;letter-spacing:-0.2px}}
+@media(max-width:340px){.co-app .co-seg{gap:4px}.co-app .co-seg button{font-size:11px}}
 /* ── filtros activos ── */
 .co-fchips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
 .co-fc{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:4px 10px 4px 12px;border:1.5px solid var(--co-navy);border-radius:16px;background:#fffffc;color:var(--co-ink);font-size:12px;font-weight:700;cursor:pointer}
@@ -15061,6 +15074,20 @@ html.co-claro .sidebar{background:rgba(20,20,20,0.96)}
 .co-av{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Bebas Neue',sans-serif;font-size:15px;background:#eef0f5;color:var(--co-ink);border:1.5px solid rgba(27,39,67,0.3)}
 .co-st{margin-top:1px;font-size:12px;font-weight:700;color:var(--stt,#556078)}
 .co-chev{font-size:18px;color:var(--co-ink-3)}
+/* ── equipos ── */
+.co-sheet .co-input{width:100%;box-sizing:border-box;min-height:46px;padding:10px 12px;border:2px solid var(--co-field-line);border-radius:12px;background:var(--co-field);color:var(--co-ink);font-size:15px;font-family:'DM Sans',sans-serif;outline:none;text-align:left;-webkit-appearance:none;appearance:none}
+.co-sheet .co-input:focus{border-color:#fff;box-shadow:0 0 0 3px rgba(245,192,106,0.7)}
+.co-sheet .co-input::placeholder{color:var(--co-ink-3);opacity:1}
+.co-sheet .co-input::-webkit-search-cancel-button{display:none}
+.co-sheet .co-input:disabled,.co-sheet .co-select:disabled{opacity:1;border-style:dashed;color:var(--co-ink-2)}
+.co-cands{max-height:38vh;overflow-y:auto;overscroll-behavior:contain;display:grid;gap:6px;margin:0 0 12px}
+.co-cand{display:grid;grid-template-columns:38px 1fr auto;align-items:center;gap:10px;width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid var(--co-hair);border-radius:12px;background:var(--co-card);color:var(--co-ink);text-align:left;cursor:pointer}
+.co-cand:focus-visible{outline:3px solid var(--co-amber);outline-offset:2px}
+.co-cand .co-av{background:#2b2b2b;color:#f2f2f2;border-color:rgba(255,255,255,0.4)}
+.co-add{font-size:12px;font-weight:800;padding:4px 10px;border-radius:12px;background:var(--co-amber);color:#182440}
+.co-btn-a:disabled{opacity:1;background:#e6d3ac;color:#4a5365;border-color:#b8ad92;box-shadow:none;cursor:default}
+.co-sheet-panel .co-fc{background:rgba(255,255,255,0.08);color:var(--co-ink);border-color:rgba(255,255,255,0.7)}
+.co-sheet-panel .co-fc::after{color:var(--co-ink-2)}
 /* ── ventanas desde abajo ── */
 .co-sheet{position:fixed;inset:0;z-index:410;background:rgba(0,0,0,0.6);display:none}
 .co-sheet.open{display:block}
@@ -15152,6 +15179,7 @@ html.co-claro .sidebar{background:rgba(20,20,20,0.96)}
     <div class="co-seg" role="group" aria-label="Sección">
       <button type="button" id="co-seg-stats" aria-pressed="true" onclick="coSwitchSub('stats')">Estadísticas</button>
       <button type="button" id="co-seg-training" aria-pressed="false" onclick="coSwitchSub('training')">Entrenamientos</button>
+      <button type="button" id="co-seg-teams" aria-pressed="false" onclick="coSwitchSub('teams')">Equipos</button>
     </div>
 
     <!-- ══ Estadísticas ══ -->
@@ -15180,6 +15208,13 @@ html.co-claro .sidebar{background:rgba(20,20,20,0.96)}
         <button type="button" class="co-chip" data-src="libre" aria-pressed="true" onclick="coToggleSrc('libre')">Entrenamiento libre</button>
       </div>
 
+      <div class="co-lbl" id="co-fmt-l">Formato</div>
+      <div class="co-chips" id="co-fmt-chips" role="group" aria-labelledby="co-fmt-l">
+        <button type="button" class="co-chip" data-fmt="individual" aria-pressed="true" onclick="coToggleFmt('individual')">Individual</button>
+        <button type="button" class="co-chip" data-fmt="mixto" aria-pressed="true" onclick="coToggleFmt('mixto')">Mixto</button>
+        <button type="button" class="co-chip" data-fmt="equipo" aria-pressed="true" onclick="coToggleFmt('equipo')">Equipo</button>
+      </div>
+
       <div id="co-note"></div>
 
       <div class="co-statrow">
@@ -15206,6 +15241,19 @@ html.co-claro .sidebar{background:rgba(20,20,20,0.96)}
       <div id="co-rankhint"></div>
       <div class="co-list" id="co-list"><div class="co-skel"></div><div class="co-skel"></div><div class="co-skel"></div></div>
       <div id="co-more-wrap" style="margin-bottom:12px"></div>
+    </div>
+
+    <!-- ══ Equipos ══ -->
+    <div id="co-panel-teams" hidden>
+      <div id="co-teams-note"></div>
+      <button type="button" class="co-btn-a" id="co-t-new" style="margin-bottom:14px" onclick="coOpenTeamSheet('create')">Nuevo equipo</button>
+      <div class="co-lbl" id="co-tk-l">Tipo</div>
+      <div class="co-chips scroll" id="co-tk" role="group" aria-labelledby="co-tk-l"></div>
+      <div class="co-lbl" id="co-tc-l">Categoría</div>
+      <div class="co-chips scroll" id="co-tc" role="group" aria-labelledby="co-tc-l"></div>
+      <div class="co-chips"><button type="button" class="co-chip" id="co-t-inactive" aria-pressed="false" onclick="coToggleInactive()">Ver desactivados</button></div>
+      <div class="co-list" id="co-teams-list"></div>
+      <div id="co-teams-more-wrap" style="margin-bottom:12px"></div>
     </div>
 
     <!-- ══ Entrenamientos ══ -->
@@ -15263,6 +15311,41 @@ html.co-claro .sidebar{background:rgba(20,20,20,0.96)}
   <div class="co-sheet-panel" id="co-sh-archer-c"></div>
 </div>
 
+<!-- ══ VENTANA: crear equipo o cambiar integrantes ══ -->
+<div class="co-sheet" id="co-sh-team" role="dialog" aria-modal="true" aria-labelledby="co-sh-team-t" onclick="if(event.target===this)coCloseSheet('co-sh-team')">
+  <div class="co-sheet-panel">
+    <div class="co-sheet-head">
+      <div><div class="co-sheet-sub" id="co-t-sub"></div><div class="co-sheet-t" id="co-sh-team-t">Nuevo equipo</div></div>
+      <button type="button" class="co-x" onclick="coCloseSheet('co-sh-team')" aria-label="Cerrar">✕</button>
+    </div>
+    <div class="co-field"><label class="co-label" for="co-t-name">Nombre del equipo</label><input type="text" class="co-input" id="co-t-name" maxlength="60" autocomplete="off" oninput="coTeamName()"></div>
+    <div class="co-lbl" id="co-t-kind-l">Tipo</div>
+    <div class="co-chips" id="co-t-kind" role="group" aria-labelledby="co-t-kind-l">
+      <button type="button" class="co-chip" data-tk="mixto" aria-pressed="true">Mixto (1 y 1)</button>
+      <button type="button" class="co-chip" data-tk="varonil" aria-pressed="false">Varonil (3)</button>
+      <button type="button" class="co-chip" data-tk="femenil" aria-pressed="false">Femenil (3)</button>
+    </div>
+    <div class="co-two">
+      <div class="co-field"><label class="co-label" for="co-t-cat">Categoría</label>
+        <select class="co-select" id="co-t-cat" onchange="coTeamField()"><option value="sub14">Sub 14</option><option value="sub16">Sub 16</option><option value="sub18">Sub 18</option><option value="sub21">Sub 21</option><option value="sub25">Sub 25</option><option value="mayores" selected>Mayores</option></select></div>
+      <div class="co-field"><label class="co-label" for="co-t-bow">Tipo de arco</label>
+        <select class="co-select" id="co-t-bow" onchange="coTeamField()"><option value="">Elige…</option><option value="recurvo">Recurvo</option><option value="compuesto">Compuesto</option><option value="barebow">Bare bow</option><option value="tradicional">Tradicional</option></select></div>
+    </div>
+    <div class="co-field" id="co-t-club-wrap" hidden><label class="co-label" for="co-t-club">Club</label><select class="co-select" id="co-t-club" onchange="coTeamField()"></select></div>
+    <div class="co-lbl">Integrantes</div>
+    <div class="co-chips" id="co-t-sel"></div>
+    <div class="co-field"><label class="co-label" for="co-t-q">Buscar arquero</label><input type="search" class="co-input" id="co-t-q" placeholder="Nombre" autocomplete="off" maxlength="60" oninput="coTeamSearch(this.value)"></div>
+    <div class="co-cands" id="co-t-cands"></div>
+    <div class="co-note" id="co-t-msg" role="status" hidden></div>
+    <button type="button" class="co-btn-a" id="co-t-save" onclick="coTeamSave()">Crear equipo</button>
+  </div>
+</div>
+
+<!-- ══ VENTANA: detalle de un equipo ══ -->
+<div class="co-sheet" id="co-sh-teamview" role="dialog" aria-modal="true" aria-label="Detalle del equipo" onclick="if(event.target===this)coCloseSheet('co-sh-teamview')">
+  <div class="co-sheet-panel" id="co-sh-teamview-c"></div>
+</div>
+
 <script>
 (function(){
 
@@ -15288,6 +15371,10 @@ const DISC_COLORS = {indoor:'#c4332b', outdoor:'#1f78a8', field:'#7a7000', '3d':
 // Las mismas cuatro fuentes que la Bitácora (Sesión, Liga, Torneo y Entrenamiento libre). En `scores` se distinguen con setup_note.
 const SRC_LABELS  = {daily:'Sesión', liga:'Liga', torneo:'Torneo', libre:'Libre'};
 const SRC_ALL     = ['daily','liga','torneo','libre'];
+const FMT_ALL     = ['individual','mixto','equipo'];
+const FMT_LABELS  = {individual:'Individual', mixto:'Mixto', equipo:'Equipo'};
+const KIND_LABELS = {mixto:'Mixto', varonil:'Varonil', femenil:'Femenil'};
+const TEAM_SIZE   = {mixto:2, varonil:3, femenil:3};
 const srcOfScore  = s => s.setup_note==='torneo-externo' ? 'torneo' : s.setup_note==='entrenamiento-libre' ? 'libre' : 'daily';
 
 // ── Estado ───────────────────────────────────────────────
@@ -15295,7 +15382,8 @@ const S = {
   loaded:false, loading:false, at:0, gate:null, err:null, isCoach:false, clubs:[], coachUid:null,
   archers:[], byUid:new Map(), failed:[], truncated:[],
   f:{club:'', gender:'', bow:'', cat:'', estado:'', q:''},
-  pageN:{stats:CO_LIST, tr:CO_LIST},
+  pageN:{stats:CO_LIST, tr:CO_LIST, teams:CO_LIST},
+  fmts:new Set(FMT_ALL), teams:[], members:[], byTeam:new Map(), archMap:new Map(), noTeamCols:false, noTeams:false, tf:{kind:'',cat:'',inactive:false}, ts:null, openTeam:null,
   days:90, discs:new Set(DISC_ORDER), srcs:new Set(SRC_ALL), sort:'avg',
   sub:'stats', open:null, af:null, eq:{}, week:0, tr:{}, trLoading:false, trErr:null
 };
@@ -15375,8 +15463,13 @@ async function coLoad(force){
     const ids = S.archers.map(p=>p.user_id);
 
     const SEL = 'user_id,total,mode,group_name,session_date,label,arrow_count,setup_note';
+    const SEL_T = SEL + ',format,team_id,team_session_id';
+    S.noTeamCols = false;
+    // Si la base aún no tiene las columnas de equipo (migración sin aplicar o revertida), el panel sigue funcionando sin ellas.
+    const scoresP = coGetByIds(l=>`/rest/v1/scores?user_id=in.(${l})&select=${SEL_T}`, ids, 'session_date.desc').catch(e=>{ if(e && e.status===400){ S.noTeamCols = true; return coGetByIds(l=>`/rest/v1/scores?user_id=in.(${l})&select=${SEL}`, ids, 'session_date.desc'); } throw e; });
+    const teamsP = Promise.allSettled([coGetAll('/rest/v1/teams?select=id,name,kind,category,bow_type,club_key,active,created_at', 'created_at.desc'), coGetAll('/rest/v1/team_members?select=team_id,user_id,joined_at,left_at', 'joined_at.asc')]);
     const res = await Promise.allSettled([
-      coGetByIds(l=>`/rest/v1/scores?user_id=in.(${l})&select=${SEL}`, ids, 'session_date.desc'),
+      scoresP,
       coGetByIds(l=>`/rest/v1/league_round_scores?user_id=in.(${l})&select=user_id,score,submitted_at`, ids, 'submitted_at.desc'),
       coGetByIds(l=>`/rest/v1/tournament_players?user_id=in.(${l})&qualifying_score=not.is.null&select=user_id,qualifying_score,qualifying_at`, ids, 'qualifying_at.desc')
     ]);
@@ -15385,13 +15478,22 @@ async function coLoad(force){
     // Si TODO falló, no es "sin datos": es un error.
     if(res.every(r=>r.status==='rejected')) throw res[0].reason;
 
+    const tm = await teamsP; S.teams = []; S.members = []; S.noTeams = false;
+    if(tm[0].status==='fulfilled' && tm[1].status==='fulfilled'){
+      S.teams = tm[0].value.rows.filter(t=>mine.has(t.club_key));
+      const tid = new Set(S.teams.map(t=>t.id)); S.members = tm[1].value.rows.filter(m=>tid.has(m.team_id));
+      if(tm[0].value.truncated || tm[1].value.truncated) S.truncated.push('Equipos');
+    } else if([tm[0],tm[1]].some(r=>r.status==='rejected' && (r.reason.status===404 || r.reason.status===400))) S.noTeams = true;   // las tablas de equipos aún no existen
+    else S.failed.push('Equipos');
+    S.archMap = new Map(S.archers.map(p=>[p.user_id,p]));
     const rows = [];
-    const push = (uid, total, src, ts, extra) => { total = Number(total); if(!uid || !(total>0)) return; const d = coToDate(ts); rows.push(Object.assign({uid, total, src, ts: ts||null, date: d, day: d?coLocalISO(d):null, arrows:null, disc:null, label:'', note:''}, extra)); };
-    val[0].forEach(s=>push(s.user_id, s.total, srcOfScore(s), s.session_date, {fromScores:true, arrows: Number(s.arrow_count)>0 ? Number(s.arrow_count) : null, disc: coNormDisc(s.group_name), label: s.label||s.mode||'—', note: (s.setup_note==='torneo-externo'||s.setup_note==='entrenamiento-libre') ? '' : (s.setup_note||'')}));
+    const push = (uid, total, src, ts, extra) => { total = Number(total); if(!uid || !(total>0)) return; const d = coToDate(ts); rows.push(Object.assign({uid, total, src, ts: ts||null, date: d, day: d?coLocalISO(d):null, arrows:null, disc:null, label:'', note:'', format:'individual', teamId:null, tsid:null}, extra)); };
+    val[0].forEach(s=>push(s.user_id, s.total, srcOfScore(s), s.session_date, {fromScores:true, format: s.format||'individual', teamId: s.team_id||null, tsid: s.team_session_id||null, arrows: Number(s.arrow_count)>0 ? Number(s.arrow_count) : null, disc: coNormDisc(s.group_name), label: s.label||s.mode||'—', note: (s.setup_note==='torneo-externo'||s.setup_note==='entrenamiento-libre') ? '' : (s.setup_note||'')}));
     val[1].forEach(s=>push(s.user_id, s.score, 'liga', s.submitted_at, {label:'Liga'}));
     val[2].forEach(s=>push(s.user_id, s.qualifying_score, 'torneo', s.qualifying_at, {label:'Torneo'}));
     S.byUid = new Map();
     rows.sort((a,b)=>(b.date?b.date.getTime():0)-(a.date?a.date.getTime():0)).forEach(r=>{ if(!S.byUid.has(r.uid)) S.byUid.set(r.uid,[]); S.byUid.get(r.uid).push(r); });
+    S.byTeam = new Map(); rows.forEach(r=>{ if(r.teamId){ if(!S.byTeam.has(r.teamId)) S.byTeam.set(r.teamId, []); S.byTeam.get(r.teamId).push(r); } });
     S.tr = {}; S.eq = {};
     S.at = Date.now(); S.loaded = true;
   }catch(e){
@@ -15419,13 +15521,14 @@ function coFiltered(skip){
   });
 }
 function coPass(r, f){
+  if(f.fmts && !f.fmts.has(r.format||'individual')) return false;
   if(!f.srcs.has(r.src)) return false;
   if(r.disc && !f.discs.has(r.disc)) return false;          // liga y torneo no traen modalidad: no se filtran por ella
   if(f.days>0){ if(!r.date) return false; if(r.date.getTime() < Date.now()-f.days*864e5) return false; }
   return true;
 }
 const coRowsOf = (uid, f) => (S.byUid.get(uid)||[]).filter(r=>coPass(r,f));
-const coGlobalF = () => ({days:S.days, discs:S.discs, srcs:S.srcs});
+const coGlobalF = () => ({days:S.days, discs:S.discs, srcs:S.srcs, fmts:S.fmts});
 
 // Puntos por flecha = Σ puntos / Σ flechas (promedio ponderado). Solo cuentan las sesiones con flechas registradas.
 function coAgg(rows){
@@ -15454,6 +15557,11 @@ window.coToggleSrc = function(s){
   document.querySelectorAll('#co-src-chips .co-chip').forEach(b=>b.setAttribute('aria-pressed', String(S.srcs.has(b.dataset.src))));
   coRenderStats();
 };
+window.coToggleFmt = function(k){
+  if(S.fmts.has(k)){ if(S.fmts.size>1) S.fmts.delete(k); else return; } else S.fmts.add(k);
+  document.querySelectorAll('#co-fmt-chips .co-chip').forEach(b=>b.setAttribute('aria-pressed', String(S.fmts.has(b.dataset.fmt))));
+  coRenderStats();
+};
 window.coSetSort = function(k){
   S.sort = k; coResetPages();
   document.querySelectorAll('#co-sort button').forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.sort===k)));
@@ -15468,7 +15576,7 @@ function coFillFilterSheet(){
   sel.value = S.f.club;
   $('co-f-gender').value = S.f.gender; $('co-f-bow').value = S.f.bow; $('co-f-cat').value = S.f.cat; $('co-f-estado').value = S.f.estado;
 }
-function coResetPages(){ S.pageN = {stats:CO_LIST, tr:CO_LIST}; }
+function coResetPages(){ S.pageN = {stats:CO_LIST, tr:CO_LIST, teams:CO_LIST}; }
 window.coApplyFilters = function(){
   S.f = Object.assign({}, S.f, {club: $('co-f-club').value||'', gender: $('co-f-gender').value, bow: $('co-f-bow').value, cat: $('co-f-cat').value, estado: $('co-f-estado').value});   // la búsqueda se conserva
   coResetPages(); coCloseSheet('co-sh-filters'); coRenderAll();
@@ -15549,8 +15657,8 @@ function coRenderAll(){
   gate.hidden = true; body.hidden = false;
   coRenderQuick();
   document.querySelectorAll('.co-seg button').forEach(b=>b.setAttribute('aria-pressed', String(b.id==='co-seg-'+S.sub)));
-  $('co-panel-stats').hidden = S.sub!=='stats'; $('co-panel-training').hidden = S.sub!=='training';
-  if(S.sub==='stats') coRenderStats(); else coTrRender();
+  $('co-panel-stats').hidden = S.sub!=='stats'; $('co-panel-training').hidden = S.sub!=='training'; $('co-panel-teams').hidden = S.sub!=='teams'; $('co-quick').hidden = S.sub==='teams';
+  if(S.sub==='stats') coRenderStats(); else if(S.sub==='teams') coRenderTeams(); else coTrRender();
 }
 window.coSwitchSub = function(sub){ S.sub = sub; coRenderAll(); if(sub==='training') coTrEnsure(); };
 
@@ -15614,18 +15722,24 @@ function coLegendItem(l){
   return `<span class="co-lg" style="--c:${l.color}"><i></i><b>${coEsc(l.label)}</b> ${last.toFixed(2)} p/f${dd}</span>`;
 }
 
+// Marcas del eje: una por décima mientras quepan (con el alto de la gráfica); si no, la menor separación que no las amontone
+function coTicks(lo, hi, ph){
+  const max = Math.max(2, Math.floor(ph/18)), step = [0.1,0.2,0.25,0.5,1,2,5].find(s=>Math.round((hi-lo)/s)+1<=max) || 5, t = [];
+  for(let i=Math.ceil(lo/step-1e-9); i<=Math.floor(hi/step+1e-9); i++) t.push(i*step);
+  return t.length>=2 ? t : [lo,hi];
+}
 // Gráfica SVG: nítida en cualquier pantalla, con eje en puntos por flecha y fechas reales
 function coChartSVG(lines){
   const pts = lines.flatMap(l=>l.pts);
   if(!pts.length) return '<div class="co-empty" style="margin:0">Aún no hay sesiones con flechas registradas en este periodo.</div>';
-  const W=360,H=170,L=38,R=14,T=12,B=26;
+  const W=360,H=170,L=42,R=14,T=12,B=26;      // L=42: las etiquetas del eje llevan dos decimales (10.00)
   const times = pts.map(p=>coToDate(p.day).getTime()); const t0=Math.min(...times), t1=Math.max(...times);
   let lo=Math.min(...pts.map(p=>p.v)), hi=Math.max(...pts.map(p=>p.v)); const pad=Math.max(0.15,(hi-lo)*0.2); lo=Math.max(0,lo-pad); hi=hi+pad;
   const X = day => t1===t0 ? (L+(W-L-R)/2) : L+(coToDate(day).getTime()-t0)/(t1-t0)*(W-L-R);
   const Y = v => T+(1-(v-lo)/(hi-lo))*(H-T-B);
   const fmt = day => coToDate(day).toLocaleDateString('es-MX',{day:'numeric',month:'short'});
   let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Tendencia de puntos por flecha">`;
-  [lo,(lo+hi)/2,hi].forEach(v=>{ s += `<line x1="${L}" x2="${W-R}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" stroke="currentColor" stroke-opacity="0.16"/><text class="ax" x="${L-6}" y="${(Y(v)+4).toFixed(1)}" text-anchor="end">${v.toFixed(1)}</text>`; });
+  coTicks(lo,hi,H-T-B).forEach(v=>{ s += `<line x1="${L}" x2="${W-R}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" stroke="currentColor" stroke-opacity="0.16"/><text class="ax" x="${L-6}" y="${(Y(v)+4).toFixed(1)}" text-anchor="end">${v.toFixed(2)}</text>`; });
   const dmin = new Date(t0), dmax = new Date(t1), dayMin = coLocalISO(dmin), dayMax = coLocalISO(dmax);
   s += `<text class="ax" x="${L}" y="${H-6}" text-anchor="start">${fmt(dayMin)}</text>`;
   if(t1!==t0) s += `<text class="ax" x="${W-R}" y="${H-6}" text-anchor="end">${fmt(dayMax)}</text>`;
@@ -15639,13 +15753,14 @@ function coChartSVG(lines){
 // ── Detalle de un arquero ────────────────────────────────
 window.coOpenArcher = function(uid){
   const p = S.archers.find(a=>a.user_id===uid); if(!p) return;
-  S.open = uid; S.af = {days:S.days, discs:new Set(S.discs), srcs:new Set(S.srcs)};
+  S.open = uid; S.af = {days:S.days, discs:new Set(S.discs), srcs:new Set(S.srcs), fmts:new Set(S.fmts)};
   coRenderArcher(); coOpenSheet('co-sh-archer'); coLoadEquip(uid);
 };
 window.coArcherSet = function(kind, val){
   const f = S.af; if(!f) return;
   if(kind==='days') f.days = +val;
   if(kind==='disc'){ if(f.discs.has(val)){ if(f.discs.size>1) f.discs.delete(val); else return; } else f.discs.add(val); }
+  if(kind==='fmt'){ if(f.fmts.has(val)){ if(f.fmts.size>1) f.fmts.delete(val); else return; } else f.fmts.add(val); }
   if(kind==='src'){ if(f.srcs.has(val)){ if(f.srcs.size>1) f.srcs.delete(val); else return; } else f.srcs.add(val); }
   const panel = $('co-sh-archer-c'), top = panel.scrollTop; coRenderArcher(); panel.scrollTop = top;
 };
@@ -15653,11 +15768,15 @@ function coRenderArcher(){
   const uid = S.open, p = S.archers.find(a=>a.user_id===uid), f = S.af; if(!p||!f) return;
   const age = coGetAge(p.birth_date), cat = coGetCategory(age);
   const rows = coRowsOf(uid, f), a = coAgg(rows), lines = coLines(rows);
+  // Individual contra equipo: se calcula sin el filtro de formato, para que siempre se vean los dos lados
+  const rowsAll = coRowsOf(uid, Object.assign({}, f, {fmts:new Set(FMT_ALL)}));
+  const fa = FMT_ALL.map(k=>[k, coAgg(rowsAll.filter(r=>r.format===k))]), ind = fa[0][1].avg;
+  const cmp = fa.slice(1).some(([,a])=>a.avg!=null) ? `<div class="co-lbl">Individual contra equipo (puntos por flecha)</div><div class="co-statrow" style="grid-template-columns:repeat(${fa.filter(([k,a])=>k==='individual'||a.avg!=null).length},1fr)">${fa.filter(([k,a])=>k==='individual'||a.avg!=null).map(([k,a])=>`<div class="co-stat"><div class="co-stat-v">${f2(a.avg)}</div><div class="co-stat-l">${FMT_LABELS[k]}</div>${k!=='individual'&&ind!=null?`<div class="co-stat-s ${a.avg-ind>=0?'co-up':'co-dn'}">${a.avg-ind>=0?'↑ +':'↓ '}${(a.avg-ind).toFixed(2)} contra individual</div>`:''}</div>`).join('')}</div>` : '';
   const chip = (attr, val, label, on, extra) => `<button type="button" class="co-chip" ${extra||''} aria-pressed="${on}" onclick="coArcherSet('${attr}','${val}')">${extra?'<i></i>':''}${label}</button>`;
   const sess = rows.slice(0,20).map(r=>{
     const d = r.date ? r.date.toLocaleDateString('es-MX',{day:'numeric',month:'short',year:'numeric'}) : 'Sin fecha';
     const pf = r.arrows>0 ? (r.total/r.arrows).toFixed(2)+' p/f' : (r.fromScores ? 'sin flechas registradas' : '');
-    return `<div class="co-ses"><div><div class="co-ses-t">${coEsc(r.label)} <span class="co-tag">${coEsc(SRC_LABELS[r.src])}</span></div><div class="co-ses-s">${coEsc(d)}${r.note?' · <em>'+coEsc(r.note)+'</em>':''}</div></div><div class="co-ses-n"><b>${coEsc(r.total)}</b><span>${coEsc(pf)}</span></div></div>`;
+    return `<div class="co-ses"><div><div class="co-ses-t">${coEsc(r.label)} <span class="co-tag">${coEsc(SRC_LABELS[r.src])}</span>${r.format!=='individual'?` <span class="co-tag">${coEsc(FMT_LABELS[r.format]||r.format)}</span>`:''}</div><div class="co-ses-s">${coEsc(d)}${r.note?' · <em>'+coEsc(r.note)+'</em>':''}</div></div><div class="co-ses-n"><b>${coEsc(r.total)}</b><span>${coEsc(pf)}</span></div></div>`;
   }).join('') || '<div class="co-empty" style="margin:0">Sin sesiones con estos filtros.</div>';
   $('co-sh-archer-c').innerHTML = `
     <div class="co-sheet-head">
@@ -15674,6 +15793,8 @@ function coRenderArcher(){
     <div class="co-lbl">Periodo</div><div class="co-chips">${[[15,'15d'],[30,'30d'],[90,'90d'],[180,'180d'],[360,'360d'],[0,'Todo']].map(([d,l])=>chip('days',d,l,f.days===d)).join('')}</div>
     <div class="co-lbl">Modalidad</div><div class="co-chips">${DISC_ORDER.map(d=>chip('disc',d,DISC_LABELS[d],f.discs.has(d),`style="--c:${DISC_COLORS[d]}"`)).join('')}</div>
     <div class="co-lbl">Fuente</div><div class="co-chips">${SRC_ALL.map(s=>chip('src',s,SRC_LABELS[s],f.srcs.has(s))).join('')}</div>
+    ${S.noTeamCols?'':`<div class="co-lbl">Formato</div><div class="co-chips">${FMT_ALL.map(k=>chip('fmt',k,FMT_LABELS[k],f.fmts.has(k))).join('')}</div>`}
+    ${cmp}
     <div class="co-lbl">Tendencia en puntos por flecha</div>
     <div class="co-chart" id="co-a-chart">${coChartSVG(lines)}</div><div class="co-legend">${lines.map(coLegendItem).join('')}</div>
     <div class="co-lbl" style="margin-top:14px">Últimas sesiones</div>
@@ -15802,9 +15923,169 @@ window.coTrOpenAthlete = function(userId){
   }, 100);
 };
 
+// ── Equipos (mixtos y por género) ────────────────────────
+// Una fila por arquero: el resultado del equipo se calcula sumando las filas que comparten team_session_id.
+const coTeamF = () => ({days:S.days, discs:S.discs, srcs:S.srcs, fmts:null});          // el periodo, la modalidad y la fuente del panel valen aquí; el formato no (siempre es de equipo)
+function coActiveMembers(t){ return S.members.filter(m=>m.team_id===t.id && !m.left_at).map(m=>m.user_id); }
+function coName(uid){ const p = S.archMap.get(uid); return p ? (p.display_name||'—') : '—'; }
+function coTeamAttempts(t){
+  const need = TEAM_SIZE[t.kind], by = new Map();
+  (S.byTeam.get(t.id)||[]).filter(r=>coPass(r, coTeamF())).forEach(r=>{ if(!by.has(r.tsid)) by.set(r.tsid, []); by.get(r.tsid).push(r); });
+  return [...by.entries()].map(([tsid, rows])=>({tsid, rows, need, date: rows.reduce((m,r)=>r.date&&(!m||r.date>m)?r.date:m, null),
+    complete: rows.length===need && rows.every(r=>r.arrows>0), total: rows.reduce((s,r)=>s+r.total,0), arrows: rows.reduce((s,r)=>s+(r.arrows||0),0)})).sort((a,b)=>(b.date?b.date.getTime():0)-(a.date?a.date.getTime():0));
+}
+function coTeamSummary(t){
+  const at = coTeamAttempts(t), done = at.filter(a=>a.complete), mem = {};
+  let tot = 0, arr = 0, best = null;
+  done.forEach(a=>{ tot += a.total; arr += a.arrows; const pf = a.total/a.arrows; if(best===null||pf>best) best = pf;
+    a.rows.forEach(r=>{ const m = (mem[r.uid] = mem[r.uid]||{t:0,a:0,n:0}); m.t += r.total; m.a += r.arrows; m.n++; }); });
+  return {at, done, avg: arr>0 ? tot/arr : null, best, mem, incomplete: at.length-done.length};
+}
+window.coToggleInactive = function(){ S.tf.inactive = !S.tf.inactive; S.pageN.teams = CO_LIST; coRenderTeams(); };
+function coRenderTeams(){
+  const ok = !S.noTeams && !S.noTeamCols, list = $('co-teams-list'), more = $('co-teams-more-wrap');
+  $('co-t-new').hidden = !ok;
+  $('co-teams-note').innerHTML = ok ? '' : '<div class="co-note">Los equipos todavía no están disponibles en la base de datos.</div>';
+  const chip = (attr,val,label,on) => `<button type="button" class="co-chip" data-${attr}="${val}" aria-pressed="${on}">${label}</button>`;
+  $('co-tk').innerHTML = [['','Todos'],['mixto','Mixto'],['varonil','Varonil'],['femenil','Femenil']].map(([k,l])=>chip('tfk',k,l,S.tf.kind===k)).join('');
+  $('co-tc').innerHTML = [['','Todas']].concat(CAT_RANGES.map(c=>[c.key,c.label])).map(([k,l])=>chip('tfc',k,l,S.tf.cat===k)).join('');
+  $('co-t-inactive').setAttribute('aria-pressed', String(S.tf.inactive));
+  if(!ok){ list.innerHTML = ''; more.innerHTML = ''; return; }
+  const vis = S.teams.filter(t=>(S.tf.inactive || t.active) && (!S.tf.kind || t.kind===S.tf.kind) && (!S.tf.cat || t.category===S.tf.cat) && (!S.f.club || t.club_key===S.f.club) && (!S.f.bow || t.bow_type===S.f.bow))
+    .sort((a,b)=>(b.active-a.active) || a.name.localeCompare(b.name));
+  if(!vis.length){ list.innerHTML = `<div class="co-empty">${S.teams.length ? 'Sin equipos con esos filtros.' : 'Aún no hay equipos. Crea el primero con "Nuevo equipo".'}</div>`; more.innerHTML = ''; return; }
+  const shown = vis.slice(0, S.pageN.teams);
+  list.innerHTML = shown.map(t=>{
+    const sm = coTeamSummary(t), cat = (CAT_RANGES.find(c=>c.key===t.category)||{}).label||t.category;
+    const names = coActiveMembers(t).map(coName).join(' + ');
+    return `<button type="button" class="co-row" data-team="${coEsc(t.id)}" aria-label="Ver el equipo ${coEsc(t.name)}">
+      <span class="co-av" aria-hidden="true">${coEsc(KIND_LABELS[t.kind][0])}</span>
+      <span><span class="co-nm">${coEsc(t.name)} <span class="co-bow ${coEsc(t.bow_type)}">${coEsc(BOW_LABELS[t.bow_type]||t.bow_type)}</span>${t.active?'':' <span class="co-me">(desactivado)</span>'}</span><span class="co-meta" style="display:block">${coEsc([KIND_LABELS[t.kind], cat, names].filter(Boolean).join(' · '))}</span></span>
+      <span class="co-nums"><span class="co-num"><b>${f2(sm.avg)}</b><span>Prom. eq.</span></span><span class="co-num"><b>${sm.done.length}</b><span>Intentos</span></span></span>
+    </button>`;
+  }).join('');
+  more.innerHTML = vis.length>shown.length ? `<button type="button" class="co-btn-s" onclick="coMoreTeams()">Mostrar más (${vis.length-shown.length})</button>` : '';
+}
+window.coMoreTeams = function(){ S.pageN.teams += CO_LIST; coRenderTeams(); };
+
+// Detalle de un equipo: aporte de cada integrante e intentos
+window.coOpenTeam = function(id){ if(!S.teams.some(t=>t.id===id)) return; S.openTeam = id; coRenderTeamView(); coOpenSheet('co-sh-teamview'); };
+function coRenderTeamView(){
+  const t = S.teams.find(x=>x.id===S.openTeam); if(!t) return;
+  const sm = coTeamSummary(t), cat = (CAT_RANGES.find(c=>c.key===t.category)||{}).label||t.category;
+  const club = S.clubs.find(c=>coNormClub(c)===t.club_key) || t.club_key, members = coActiveMembers(t);
+  const mrow = uid => { const m = sm.mem[uid]; return `<div class="co-ses"><div><div class="co-ses-t">${coEsc(coName(uid))}</div><div class="co-ses-s">${m ? m.n+' intento'+(m.n===1?'':'s')+' completo'+(m.n===1?'':'s') : 'sin intentos completos'}</div></div><div class="co-ses-n"><b>${m&&m.a>0 ? f2(m.t/m.a) : '—'}</b><span>p/f</span></div></div>`; };
+  const attempts = sm.at.slice(0,15).map(a=>{
+    const d = a.date ? a.date.toLocaleDateString('es-MX',{day:'numeric',month:'short',year:'numeric'}) : 'Sin fecha';
+    const falta = a.need - a.rows.length;
+    const head = a.complete ? `${a.total} puntos · ${f2(a.total/a.arrows)} p/f` : (falta>0 ? `Incompleto: falta${falta===1?'':'n'} ${falta} integrante${falta===1?'':'s'}` : 'Sin flechas registradas en alguna fila');
+    return `<div class="co-ses"><div><div class="co-ses-t">${coEsc(d)}</div><div class="co-ses-s">${a.rows.map(r=>coEsc(coName(r.uid))+' '+coEsc(r.total)+(r.arrows>0?' ('+(r.total/r.arrows).toFixed(2)+')':'')).join(' · ')}</div></div><div class="co-ses-n"><span>${coEsc(head)}</span></div></div>`;
+  }).join('') || '<div class="co-empty" style="margin:0">Sin intentos con estos filtros.</div>';
+  const ok = !S.noTeams && !S.noTeamCols;
+  $('co-sh-teamview-c').innerHTML = `
+    <div class="co-sheet-head">
+      <div><div class="co-sheet-sub">${coEsc([KIND_LABELS[t.kind], cat, BOW_LABELS[t.bow_type]||t.bow_type, club].join(' · '))}${t.active?'':' · desactivado'}</div><div class="co-sheet-t">${coEsc(t.name)}</div></div>
+      <button type="button" class="co-x" onclick="coCloseSheet('co-sh-teamview')" aria-label="Cerrar">✕</button>
+    </div>
+    <div class="co-statrow" style="grid-template-columns:repeat(3,1fr)">
+      <div class="co-stat"><div class="co-stat-v">${f2(sm.avg)}</div><div class="co-stat-l">Prom. equipo p/f</div></div>
+      <div class="co-stat"><div class="co-stat-v">${f2(sm.best)}</div><div class="co-stat-l">Mejor intento p/f</div></div>
+      <div class="co-stat"><div class="co-stat-v">${sm.done.length}</div><div class="co-stat-l">Intentos</div><div class="co-stat-s">${sm.incomplete ? sm.incomplete+' incompleto'+(sm.incomplete===1?'':'s') : ''}</div></div>
+    </div>
+    <div class="co-lbl">Aporte de cada integrante (puntos por flecha en los intentos completos)</div>
+    <div>${members.map(mrow).join('')}</div>
+    <div class="co-lbl" style="margin-top:14px">Intentos${S.days?' (últimos '+S.days+' días)':''}</div>
+    <div>${attempts}</div>
+    ${ok ? `<div class="co-two" style="margin-top:14px"><button type="button" class="co-btn-s" data-tedit="${coEsc(t.id)}">Editar integrantes</button><button type="button" class="co-btn-s" data-tact="${t.active?0:1}" data-tid="${coEsc(t.id)}">${t.active?'Desactivar equipo':'Reactivar equipo'}</button></div>` : ''}`;
+}
+
+// Llamadas a las funciones de la base (las escrituras de equipos pasan SOLO por ahí; la base valida todo)
+async function coRpc(name, body){
+  const s = await coSession(); if(!s){ const e = new Error('sin sesión'); e.status = 401; throw e; }
+  const res = await fetch(`${SUPA}/rest/v1/rpc/${name}`, {method:'POST', headers:{apikey: window._supabaseAnonKey||'', Authorization:'Bearer '+s.access_token, 'Content-Type':'application/json'}, body: JSON.stringify(body)});
+  if(!res.ok){ let m = ''; try{ m = (await res.json()).message || ''; }catch(e){} const e = new Error(m || 'HTTP '+res.status); e.status = res.status; e.serverMsg = m; throw e; }
+}
+window.coTeamAction = async function(id, activo){
+  try{ await coRpc('definir_equipo_activo', {equipo:id, activo}); coCloseSheet('co-sh-teamview'); coToast(activo ? 'Equipo reactivado' : 'Equipo desactivado'); await coLoad(true); }
+  catch(e){ coToast(e.serverMsg || 'No se pudo cambiar el equipo. Inténtalo de nuevo.', false); }
+};
+
+// Crear equipo / cambiar integrantes
+const coArchGender = uid => (S.archMap.get(uid)||{}).gender;
+window.coOpenTeamSheet = function(mode, teamId){
+  const t = mode==='edit' ? S.teams.find(x=>x.id===teamId) : null; if(mode==='edit' && !t) return;
+  S.ts = {mode, teamId: t?t.id:null, kind: t?t.kind:'mixto', cat: t?t.category:'mayores', bow: t?t.bow_type:(S.f.bow||''), club: t?t.club_key:(S.f.club || coNormClub(S.clubs[0]||'')), picked: t?coActiveMembers(t):[], q:'', busy:false, err:''};
+  $('co-sh-team-t').textContent = t ? 'Cambiar integrantes' : 'Nuevo equipo';
+  $('co-t-sub').textContent = t ? 'El nombre, el tipo, la categoría y el arco no se pueden cambiar' : 'Elige el tipo, el arco y a los integrantes';
+  $('co-t-name').value = t ? t.name : ''; $('co-t-name').disabled = !!t;
+  $('co-t-cat').value = S.ts.cat; $('co-t-cat').disabled = !!t; $('co-t-bow').value = S.ts.bow; $('co-t-bow').disabled = !!t;
+  const cs = $('co-t-club'); cs.innerHTML = S.clubs.map(c=>`<option value="${coEsc(coNormClub(c))}">${coEsc(c)}</option>`).join(''); cs.value = S.ts.club; cs.disabled = !!t;
+  $('co-t-club-wrap').hidden = S.clubs.length<2 && !t;
+  $('co-t-q').value = '';
+  coRenderTeamPicker(); coOpenSheet('co-sh-team');
+};
+window.coTeamField = function(){
+  const T = S.ts; if(!T || T.mode==='edit') return;
+  T.cat = $('co-t-cat').value; T.bow = $('co-t-bow').value; T.club = $('co-t-club').value || T.club;
+  T.picked = T.picked.filter(u=>{ const p = S.archMap.get(u); return p && p.bow_type===T.bow && coNormClub(p.club_name)===T.club; });
+  coRenderTeamPicker();
+};
+window.coTeamKind = function(k){
+  const T = S.ts; if(!T || T.mode==='edit') return; T.kind = k;
+  if(k!=='mixto') T.picked = T.picked.filter(u=>coArchGender(u)===k);
+  else { const seen = new Set(); T.picked = T.picked.filter(u=>{ const g = coArchGender(u); if(seen.has(g)) return false; seen.add(g); return true; }); }
+  coRenderTeamPicker();
+};
+window.coTeamName = function(){ coRenderTeamPicker(); };   // los atributos oninput solo ven lo que está en window
+window.coTeamSearch = function(v){ if(S.ts){ S.ts.q = String(v||'').slice(0,60); coRenderTeamPicker(); } };
+function coCandidates(){
+  const T = S.ts, toks = coStrip(T.q).split(/\s+/).filter(Boolean), picked = new Set(T.picked), have = T.picked.map(coArchGender);
+  return S.archers.filter(p=>{
+    if(picked.has(p.user_id) || !T.bow || p.bow_type!==T.bow || coNormClub(p.club_name)!==T.club) return false;
+    if(p.gender!=='varonil' && p.gender!=='femenil') return false;
+    if(T.kind==='varonil' && p.gender!=='varonil') return false;
+    if(T.kind==='femenil' && p.gender!=='femenil') return false;
+    if(T.kind==='mixto' && have.includes(p.gender)) return false;                // en un mixto, uno de cada género
+    if(toks.length){ const nm = coStrip(p.display_name); if(!toks.every(x=>nm.includes(x))) return false; }
+    return true;
+  }).sort((a,b)=>(a.display_name||'').localeCompare(b.display_name||''));
+}
+function coTeamMsg(){
+  const T = S.ts, n = T.picked.length, size = TEAM_SIZE[T.kind];
+  if(T.mode==='create' && !$('co-t-name').value.trim()) return 'Escribe un nombre para el equipo.';
+  if(!T.bow) return 'Elige el tipo de arco para ver a quién puedes sumar.';
+  if(T.kind==='mixto'){ const g = T.picked.map(coArchGender), fv = !g.includes('varonil'), ff = !g.includes('femenil'); if(fv&&ff) return 'Faltan 1 integrante varonil y 1 femenil.'; if(fv) return 'Falta 1 integrante varonil.'; if(ff) return 'Falta 1 integrante femenil.'; return ''; }
+  return n<size ? `Falta${size-n===1?'':'n'} ${size-n} integrante${size-n===1?'':'s'} ${T.kind==='varonil'?'varonil':'femenil'}${size-n===1?'':'es'}.` : '';
+}
+function coRenderTeamPicker(){
+  const T = S.ts; if(!T) return;
+  document.querySelectorAll('#co-t-kind .co-chip').forEach(b=>{ b.setAttribute('aria-pressed', String(b.dataset.tk===T.kind)); b.disabled = T.mode==='edit' && b.dataset.tk!==T.kind; });
+  $('co-t-sel').innerHTML = T.picked.length ? T.picked.map(u=>`<button type="button" class="co-fc" data-unpick="${coEsc(u)}" aria-label="Quitar a ${coEsc(coName(u))}">${coEsc(coName(u))}</button>`).join('') : '<span class="co-meta">Aún no eliges a nadie.</span>';
+  const full = T.picked.length >= TEAM_SIZE[T.kind], c = full ? [] : coCandidates(), shown = c.slice(0,40);
+  $('co-t-cands').innerHTML = full ? '<div class="co-meta" style="padding:8px">El equipo está completo.</div>' : (!shown.length ? `<div class="co-meta" style="padding:8px">${T.bow?'No hay arqueros disponibles con ese tipo de arco, club y género.':''}</div>` :
+    shown.map(p=>{ const age = coGetAge(p.birth_date), cat = coGetCategory(age); return `<button type="button" class="co-cand" data-pick="${coEsc(p.user_id)}" aria-label="Agregar a ${coEsc(p.display_name||'arquero')}"><span class="co-av" aria-hidden="true">${coEsc(coInitials(p.display_name))}</span><span><span class="co-nm">${coEsc(p.display_name||'—')}</span><span class="co-meta" style="display:block">${coEsc([p.gender==='varonil'?'Varonil':'Femenil', cat&&cat.label, age!==null&&age+' años'].filter(Boolean).join(' · '))}</span></span><span class="co-add">Agregar</span></button>`; }).join('') + (c.length>shown.length ? `<div class="co-meta" style="padding:8px">Mostrando ${shown.length} de ${c.length}: escribe para acotar.</div>` : ''));
+  const msg = T.err || coTeamMsg(), m = $('co-t-msg'); m.hidden = false; m.className = 'co-note' + (T.err?' err':''); m.textContent = msg || 'Listo para guardar.';
+  const save = $('co-t-save'); save.disabled = !!coTeamMsg() || T.busy; save.textContent = T.busy ? 'Guardando…' : (T.mode==='edit' ? 'Guardar integrantes' : 'Crear equipo');
+}
+window.coTeamSave = async function(){
+  const T = S.ts; if(!T || T.busy || coTeamMsg()) return; T.busy = true; T.err = ''; coRenderTeamPicker();
+  try{
+    if(T.mode==='edit') await coRpc('reemplazar_miembros', {equipo:T.teamId, miembros:T.picked});
+    else await coRpc('crear_equipo', {nombre:$('co-t-name').value.trim(), tipo:T.kind, categoria:T.cat, arco:T.bow, miembros:T.picked});
+    const edit = T.mode==='edit'; S.ts = null; coCloseSheet('co-sh-team'); coCloseSheet('co-sh-teamview'); coToast(edit ? 'Integrantes actualizados' : 'Equipo creado'); await coLoad(true);
+  }catch(e){ T.busy = false; T.err = e.serverMsg || 'No se pudo guardar. Revisa tu conexión e inténtalo de nuevo.'; coRenderTeamPicker(); }
+};
+
 // ── Eventos delegados (sin datos de usuario dentro de onclick) ──
 document.addEventListener('click', function(e){
   const tab = $('tab-coach'); if(!tab || !tab.contains(e.target) && !e.target.closest('.co-sheet')) return;
+  const tm = e.target.closest('[data-team]'); if(tm){ coOpenTeam(tm.dataset.team); return; }
+  const tf = e.target.closest('[data-tfk],[data-tfc]'); if(tf){ if(tf.dataset.tfk!==undefined) S.tf.kind = tf.dataset.tfk; else S.tf.cat = tf.dataset.tfc; S.pageN.teams = CO_LIST; coRenderTeams(); return; }
+  const te = e.target.closest('[data-tedit]'); if(te){ coCloseSheet('co-sh-teamview'); coOpenTeamSheet('edit', te.dataset.tedit); return; }
+  const ta = e.target.closest('[data-tact]'); if(ta){ coTeamAction(ta.dataset.tid, ta.dataset.tact==='1'); return; }
+  const tk = e.target.closest('[data-tk]'); if(tk){ if(!tk.disabled) coTeamKind(tk.dataset.tk); return; }
+  const pk = e.target.closest('[data-pick]'); if(pk && S.ts){ if(S.ts.picked.length<TEAM_SIZE[S.ts.kind] && !S.ts.picked.includes(pk.dataset.pick)){ S.ts.picked.push(pk.dataset.pick); S.ts.err = ''; coRenderTeamPicker(); } return; }
+  const up = e.target.closest('[data-unpick]'); if(up && S.ts){ S.ts.picked = S.ts.picked.filter(u=>u!==up.dataset.unpick); S.ts.err = ''; coRenderTeamPicker(); return; }
   const pb = e.target.closest('[data-plan]'); if(pb){ coTrOpenAthlete(pb.dataset.plan); return; }
   const eq = e.target.closest('[data-eqretry]'); if(eq){ coLoadEquip(eq.dataset.eqretry); return; }
   const retry = e.target.closest('#co-retry'); if(retry){ coLoad(true); return; }
