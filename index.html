@@ -8042,6 +8042,13 @@ function btProgWindow(fs){
 // Un ajuste cuenta si SU DÍA toca la ventana (no si las 12:00 caen dentro): una nota guardada a las 9 de la mañana debe verse de inmediato.
 function btAdjDay(a){ return a.adjusted_at ? new Date(String(a.adjusted_at).slice(0,10)+'T00:00:00').getTime() : NaN; }
 function btAdjInWindow(a,w){ const t0=btAdjDay(a); return isFinite(t0) && t0+86400000>=w.x0 && t0<=w.x1; }
+// Eje vertical dinámico: del mínimo al máximo de lo que se ve, con entre 0.1 y 0.2 de aire arriba y abajo (nunca más de 10 ni menos de 0).
+// Así la curva se aprovecha todo el alto de la gráfica sea cual sea el nivel: 8.0 o 9.6. Va en centésimas enteras para no arrastrar errores de coma flotante.
+function btProgRange(mn,mx){
+  const a=Math.round(mn*100), b=Math.round(mx*100);
+  const lo=Math.max(0, Math.ceil((a-20)/10)*10), hi=Math.min(1000, Math.floor((b+20)/10)*10);
+  return {lo:lo/100, hi:hi/100};
+}
 // Paso de las etiquetas del eje: una por décima mientras quepan (con el alto de la gráfica); si no, la menor separación que no las amontone
 function btTickStep(range,ph){ const max=Math.max(2,Math.floor(ph/16)); return [0.1,0.2,0.25,0.5,1,2,5].find(function(s){ return Math.round(range/s)+1<=max; })||5; }
 // Progreso: promedio por flecha de cada sesión, una línea por modalidad, sobre eje de tiempo real.
@@ -8062,8 +8069,8 @@ function btDrawProgress(fs){
   const {x0,x1}=btProgWindow(fs);
 
   const vals=keys.flatMap(k=>groups[k].map(p=>p.v));
-  let lo=8, hi=11;
-  if(vals.length){ lo=Math.floor((Math.min(...vals)-0.05)*2)/2; hi=Math.ceil((Math.max(...vals)+0.05)*2)/2; if(hi-lo<1) hi=lo+1; }
+  let lo=8, hi=10;      // sin datos
+  if(vals.length){ const r=btProgRange(Math.min(...vals),Math.max(...vals)); lo=r.lo; hi=r.hi; }
   const step=btTickStep(hi-lo,ph);
   const px=t=>L+(t-x0)/(x1-x0)*pw, py=v=>T+ph-(v-lo)/(hi-lo)*ph;
 
