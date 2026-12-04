@@ -5738,6 +5738,23 @@ html.bt-light #tab-bitacora .bt-rec{border-color:rgba(201,168,106,.45)}
 /* Botones de filtro y pestañas en marino: filo dorado interior (los de color por modalidad y el activo no cambian) */
 #tab-bitacora .bt-fp:not(.act):not([data-cat]),#tab-bitacora .bt-tab-bar button:not(.act),#tab-bitacora .bt-btn-p{box-shadow:inset 0 0 0 1px rgba(201,168,106,.6)}
 /* ═══ fin del TEMA PLENO ═══ */
+
+/* ═══ RETOS · estilos nuevos (solo para el área de Retos) ═══ */
+#tab-bitacora .bt-reto{padding:14px;border-color:rgba(155,122,64,.6);box-shadow:inset 0 0 0 1px rgba(201,168,106,.3)}
+#tab-bitacora .bt-reto-h{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin:0 0 6px}
+#tab-bitacora .bt-reto-t{font-size:16px;font-weight:700;font-style:italic;color:var(--bt-ink)}
+#tab-bitacora .bt-reto-r{margin:0 0 10px;font-size:12px;line-height:1.5;color:var(--bt-ink-2)}
+#tab-bitacora .bt-reto-m{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#tab-bitacora .bt-reto-hist{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0 0;font-size:11px;color:var(--bt-ink-3)}
+#tab-bitacora .bt-reto-hist .bt-fp{padding:4px 10px;font-size:11px}
+#tab-bitacora .bt-reto-big{font-family:'Bebas Neue',sans-serif;font-size:30px;line-height:1.05;color:var(--bt-ink);margin:0 0 8px}
+#tab-bitacora .bt-rt-row{display:grid;grid-template-columns:44px repeat(3,1fr);gap:6px;padding:6px 0;border-bottom:1px solid var(--bt-line-soft);font-size:13px;color:var(--bt-ink)}
+#tab-bitacora .bt-rt-row.c3{grid-template-columns:44px 1fr 1fr}
+#tab-bitacora .bt-rt-row.h{font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--bt-ink-3)}
+#tab-bitacora .bt-rt-row span:not(:first-child){text-align:right}
+#tab-bitacora .bt-reto-flat>summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--bt-ink)}
+#tab-bitacora .bt-reto-line{margin-top:8px;font-size:12px;line-height:1.5;color:var(--bt-ink-3)}
+/* ═══ fin de RETOS ═══ */
 </style>
 
 <div class="bt-app">
@@ -5796,6 +5813,13 @@ html.bt-light #tab-bitacora .bt-rec{border-color:rgba(201,168,106,.45)}
     <button type="button" class="bt-libre-card" onclick="btShowLibre()">
       <svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="2.2"/><circle cx="20" cy="20" r="10.5" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="2.2"/><circle cx="20" cy="20" r="4" fill="#f5c06a"/></svg>
       <span><span class="t">Entrenamiento libre</span><span class="s">Sin apuntar por ronda: tú eliges las flechas y las rondas, y guardas tus impactos</span></span>
+      <span class="chev" aria-hidden="true">›</span>
+    </button>
+
+    <!-- Retos: se tiran aquí mismo y se guardan como entrenamiento libre, marcados como reto -->
+    <button type="button" class="bt-libre-card" id="bt-reto-card" onclick="btShowRetos()">
+      <svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true"><circle cx="18" cy="22" r="13" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="2.2"/><circle cx="18" cy="22" r="6.5" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="2.2"/><path d="M18 22L33 7" stroke="#f5c06a" stroke-width="2.6" stroke-linecap="round"/><path d="M33 7l-1 5.5M33 7l-5.5 1" stroke="#f5c06a" stroke-width="2.6" stroke-linecap="round" fill="none"/></svg>
+      <span><span class="t">Retos</span><span class="s">Activa un reto y tíralo aquí mismo: se guarda como entrenamiento libre para analizarlo</span></span>
       <span class="chev" aria-hidden="true">›</span>
     </button>
 
@@ -5858,6 +5882,24 @@ html.bt-light #tab-bitacora .bt-rec{border-color:rgba(201,168,106,.45)}
     <div class="bt-card" style="margin-top:16px;text-align:center"><div id="bt-lib-sum" style="font-size:14px;font-weight:600;color:var(--bt-ink)"></div><div class="bt-muted" style="font-size:11px;margin-top:3px">Se guarda como categoría "Entrenamiento libre": no cuenta en los récords por formato.</div></div>
     <div id="bt-lib-need" class="bt-muted" style="font-size:12px;text-align:center;margin:10px 0 0">Elige una modalidad para empezar.</div>
     <button type="button" id="bt-lib-go" class="bt-btn bt-btn-p" style="margin-top:10px" onclick="btStartLibre()" disabled>Empezar</button>
+  </div>
+
+  <!-- Pantalla: retos -->
+  <div id="bt-s-retos" style="display:none">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+      <button class="bt-abtn" onclick="btShowS('bt-s-inicio')" aria-label="Volver">←</button>
+      <div style="font-size:13px;font-weight:600;color:var(--bt-ink)">Retos</div>
+      <div style="width:32px"></div>
+    </div>
+    <div id="bt-reto-pend" class="bt-warn" style="display:none" role="status"></div>
+    <div class="bt-sec">Modalidad</div>
+    <div class="bt-lib-grid" id="bt-reto-mods">
+      <button type="button" class="bt-lib-opt" data-cat="outdoor" data-v="outdoor" onclick="btRetoMod('outdoor')" aria-pressed="true"><span>Outdoor</span><span class="ck" aria-hidden="true">✓</span></button>
+      <button type="button" class="bt-lib-opt" data-cat="indoor" data-v="indoor" onclick="btRetoMod('indoor')" aria-pressed="false"><span>Indoor</span><span class="ck" aria-hidden="true">✓</span></button>
+    </div>
+    <div class="bt-sec" style="margin-top:16px">Elige un reto</div>
+    <div id="bt-reto-list"></div>
+    <div class="bt-muted" style="font-size:11px;line-height:1.5;margin:4px 2px 0">Cada intento se guarda dentro de Entrenamiento libre, marcado como reto. Lo ves con el filtro de categoría Retos y cuenta en tus promedios y en el progreso, como el libre. Las marcas de arriba son las de la modalidad elegida: menos es mejor.</div>
   </div>
 
   <!-- Pantalla: mixto o equipo -->
@@ -6013,6 +6055,7 @@ html.bt-light #tab-bitacora .bt-rec{border-color:rgba(201,168,106,.45)}
         <button class="bt-abtn" onclick="btConfirmCancel()" style="background:var(--bt-white);color:var(--bt-down);border:1.5px solid var(--bt-down);font-size:13px">✕</button>
       </div>
     </div>
+    <div id="bt-reto-hud" class="bt-card bt-reto" style="display:none" role="status" aria-live="polite"></div>
     <div id="bt-endstrip" class="bt-endstrip" role="group" aria-label="Rondas: toca una para ir a ella"></div>
     <div id="bt-endwarn" class="bt-warn" style="display:none" role="status"></div>
     <button type="button" id="bt-go-res" class="bt-btn bt-btn-sm" style="display:none;margin:0 0 10px">← Volver al resumen</button>
@@ -6041,10 +6084,11 @@ html.bt-light #tab-bitacora .bt-rec{border-color:rgba(201,168,106,.45)}
       <div class="bt-metric"><div class="v" id="bt-sa">—</div><div class="l">P/Flecha</div></div>
       <div class="bt-metric"><div class="v" id="bt-sx" style="color:#ffffff">0</div><div class="l" id="bt-sp-lbl">X's</div></div>
     </div>
-    <div style="display:flex;gap:8px">
+    <div style="display:flex;gap:8px" id="bt-nav-row">
       <button class="bt-btn bt-btn-sm" onclick="btPrevE()">← Ant.</button>
       <button class="bt-btn bt-btn-sm bt-btn-p" style="flex:1" id="bt-btn-next" onclick="btNextE()">Siguiente end →</button>
     </div>
+    <div id="bt-reto-fin" style="display:none"><button type="button" class="bt-btn bt-btn-sm" onclick="btRetoFinish()">Terminar aquí</button></div>
   </div>
 
   <div id="bt-s-resumen" style="display:none">
@@ -6058,7 +6102,8 @@ html.bt-light #tab-bitacora .bt-rec{border-color:rgba(201,168,106,.45)}
       <div class="bt-metric"><div class="v" id="bt-rx" style="color:#ffffff">—</div><div class="l" id="bt-rsp-lbl">X's</div></div>
     </div>
     <div id="bt-res-note" class="bt-warn info" role="status"></div>
-    <div class="bt-card">
+    <div id="bt-res-reto"></div>
+    <div class="bt-card" id="bt-res-endscard">
       <div class="bt-sec">Por end</div>
       <div id="bt-res-ends"></div>
     </div>
@@ -6436,7 +6481,7 @@ window.btCancelPlanConteo = function(){
 };
 
 window.btShowS=function(id){
-  ['bt-s-inicio','bt-s-config','bt-s-sesion','bt-s-resumen','bt-s-torneo-ext','bt-s-libre','bt-s-equipo'].forEach(s=>{
+  ['bt-s-inicio','bt-s-config','bt-s-sesion','bt-s-resumen','bt-s-torneo-ext','bt-s-libre','bt-s-equipo','bt-s-retos'].forEach(s=>{
     const el=document.getElementById(s);if(el)el.style.display=s===id?'block':'none';
   });
 }
@@ -6526,6 +6571,7 @@ function btRenderEnd(){
   btRenderFace();
   btUpdSum();btUpdTot();
   btRenderStrip();
+  btRetoPaint();
   btDraftSave();                // cada flecha, cada cambio de ronda: el avance queda guardado en este dispositivo
 }
 
@@ -6534,9 +6580,11 @@ window.btPressK=function(v){
   const{ends,cur,apR}=btState,s=btState.slot;
   if(s>=apR)return;
   if(v==='M') btDropImpact(cur,s);
-  ends[cur][s]=v;if(s<apR-1)btState.slot=s+1;btRenderEnd();
+  ends[cur][s]=v;if(s<apR-1)btState.slot=s+1;
+  if(btState.reto && apR===1 && btRetoAdvance()) return;
+  btRenderEnd();
 }
-window.btClrLast=function(){const{ends,cur}=btState,c=ends[cur];if(c.length){c.splice(c.length-1,1);btDropImpact(cur,c.length);btState.slot=c.length;btRenderEnd();}}
+window.btClrLast=function(){if(btRetoUndo()) return;const{ends,cur}=btState,c=ends[cur];if(c.length){c.splice(c.length-1,1);btDropImpact(cur,c.length);btState.slot=c.length;btRenderEnd();}}
 
 function btAv(v){if(!v||v==='M')return 0;if(v==='X')return 10;return parseInt(v)||0;}
 function btUpdSum(){const c=btState.ends[btState.cur]||[];document.getElementById('bt-end-sum').textContent=c.length?`End: ${c.reduce((a,v)=>a+btAv(v),0)} pts`:'';}
@@ -6624,6 +6672,7 @@ function btShowResumen(){
   const note=document.getElementById('bt-res-note');
   if(inc.length){ note.className='bt-warn'; note.innerHTML='<b>'+(inc.length===1?'1 end incompleto':inc.length+' ends incompletos')+'</b> (End '+inc.join(', ')+'): las flechas sin valor cuentan 0. Toca el end para completarlo.'; }
   else { note.className='bt-warn info'; note.textContent = ed ? 'Toca un end para corregirlo.' : 'Toca un end si necesitas corregirlo antes de guardar.'; }
+  btRetoResumenPaint();
   btScrollTo('bt-s-resumen');
   btDraftSave();
 }
@@ -6631,6 +6680,7 @@ window.btShowResumen=btShowResumen;
 
 window.btSaveSession=function(){
   if(btState.editId){ btSaveEdit(); return; }          // editando una sesión ya guardada: se actualiza, no se inserta otra
+  btRetoFinalize();
   const m=BT_MODES[btState.mode];
   const setupId = window._activeSetupId || null;
   const setupNote = document.getElementById('bt-setup-note')?.value.trim() || null;
@@ -6648,6 +6698,7 @@ window.btSaveSession=function(){
   // Entrenamiento libre: categoría propia (marca en setup_note, como el torneo externo). Nunca se envía a liga, torneo ni plan.
   const isLibre = !!btState.libre;
   if(isLibre){ s.setup_note = 'entrenamiento-libre'; s.src = 'libre'; }
+  if(btState.reto){ s.lbl = 'Reto: ' + btRetoById(btState.reto.id).name; }       // la marca de reto viaja en la etiqueta (la base ya la guarda)
   // Mixto o equipo: la fila lleva su equipo y su intento. Nunca se envía a liga, torneo ni plan, y no entra en los récords.
   const isTeam = !!btState.team;
   if(isTeam){
@@ -6832,6 +6883,7 @@ window.btSaveSession=function(){
 
   if(!pendingTournament && !pendingLeague){
     btResetState();btShowMain('historial');
+    btRetoAfterSave(s);
   }
 }
 
@@ -7071,7 +7123,7 @@ function btFilt(opts){
     const age=(now-t)/86400000;
     // Detectar src: torneo-externo guardado en setup_note
     const src = s.src || (s.setup_note==='torneo-externo' ? 'torneo' : s.setup_note==='entrenamiento-libre' ? 'libre' : 'practica');
-    const srcOk = btFSrc==='all' || src===btFSrc;
+    const srcOk = btFSrc==='all' || src===btFSrc || (btFSrc==='reto' && !!btRetoOf(s));      // Retos: son entrenamiento libre marcado, así que también salen al filtrar Entrenamiento libre
     let winOk = true;
     if(!noWin) winOk = btFRange ? (t>=btFRange.from && t<=btFRange.to) : (btFDays===0 || age<=btFDays);
     const bowOk = btBow==='all' || (btBow==='none' ? !s.setup_id : String(s.setup_id)===String(btBow));
@@ -7474,7 +7526,7 @@ function btOpenSession(id){
   const box=document.getElementById('bt-det'); if(!s || !box) return;
   btDet={s:s, sel:null}; btDetFocus=document.activeElement;
   const m=BT_MODES[s.mode]||{}, ext=(s.setup_note==='torneo-externo'), libre=(s.setup_note==='entrenamiento-libre');
-  const gl=BT_GLABELS[s.g]||'', ml=(m.lbl||s.lbl||''), modeLbl=(ml && ml!==gl) ? gl+' · '+ml : gl;   // 3D: solo "3D", no "3D · 3D"
+  const gl=BT_GLABELS[s.g]||'', ml=(m.lbl||s.lbl||''), modeLbl=btRetoOf(s) ? gl+' · Reto' : (ml && ml!==gl) ? gl+' · '+ml : gl;   // 3D: solo "3D", no "3D · 3D"
   document.getElementById('bt-det-h').textContent = ext ? (s.lbl||'Torneo externo') : modeLbl;
   const ends=btEndsOf(s), imps=btDetImpacts(s);
   const hasFace = imps.length>0 && s.face && BT_FACES[s.face] && s.g!=='3d';
@@ -7495,6 +7547,7 @@ function btOpenSession(id){
      stat(s.n>0?Number(s.avg||0).toFixed(2):'—', 'por flecha')+
      stat(spN, btSpLabel(s.g))+
      stat(s.n||'—', 'flechas')+'</div></div>';
+  h+=btRetoDetailHtml(s);
 
   if(hasFace){
     h+='<div class="bt-card"><div class="bt-sec">Impactos en la diana</div><div class="bt-det-sel" id="bt-det-sel">'+
@@ -7510,7 +7563,8 @@ function btOpenSession(id){
     h+='<div class="bt-card"><div class="bt-muted" style="text-align:center;padding:6px 0">Solo se registró el total de '+(ext?'esta competencia':'esta sesión')+': no hay detalle por serie ni por flecha.</div></div>';
   } else {
     let acc=0;
-    h+='<div class="bt-card"><div class="bt-sec">Series y flechas</div><div class="bt-end-head"><span>Serie</span><span>Flechas</span><span style="text-align:right">Pts · acum.</span></div>';
+    const rtg=btRetoOf(s), flat=!!(rtg && rtg.id!=='alta-baja');
+    h+=(flat?'<div class="bt-card"><details class="bt-reto-flat"><summary>Flecha por flecha ('+ends.length+')</summary>':'<div class="bt-card"><div class="bt-sec">Series y flechas</div>')+'<div class="bt-end-head"><span>Serie</span><span>Flechas</span><span style="text-align:right">Pts · acum.</span></div>';
     h+=ends.map((r,k)=>{
       const sum=r.v.reduce((a,v)=>a+btAv(v),0); acc+=sum;
       const spc=r.v.filter(v=>btIsSp(s.g,v)).length;
@@ -7520,7 +7574,7 @@ function btOpenSession(id){
     }).join('');
     h+='<div class="bt-end-foot"><span>Suma de las flechas</span><b>'+acc+'</b></div>';
     if(acc!==Number(s.total)) h+='<div class="bt-muted" style="font-size:10px;margin-top:4px">El total guardado es '+btEsc(s.total)+'.</div>';
-    h+='</div>';
+    h+=(flat?'</details></div>':'</div>');
   }
   document.getElementById('bt-det-body').innerHTML=h;
   box.classList.add('open'); box.setAttribute('aria-hidden','false');
@@ -7583,7 +7637,7 @@ function btCloseSession(){
 // ══════════ Modalidad y Categoría: caja con la elección actual; al tocarla, una ventana para elegir ══════════
 const BT_POP={
   fm:{title:'Modalidad', val:()=>btFMod, opts:[['all','Todas',''],['outdoor','Outdoor','outdoor'],['indoor','Indoor','indoor'],['3d','3D','3d'],['field','Field','field']]},
-  fs:{title:'Categoría', val:()=>btFSrc, opts:[['all','Todas',''],['practica','Sesión',''],['liga','Liga',''],['torneo','Torneo',''],['libre','Entrenamiento libre',''],['equipo','Mixto o equipo','']]}
+  fs:{title:'Categoría', val:()=>btFSrc, opts:[['all','Todas',''],['practica','Sesión',''],['liga','Liga',''],['torneo','Torneo',''],['libre','Entrenamiento libre',''],['reto','Retos',''],['equipo','Mixto o equipo','']]}
 };
 let btPopKind=null, btPopFocus=null;
 function btFilterBoxes(){
@@ -7874,6 +7928,284 @@ function btFitBoxText(){
 }
 window.addEventListener('resize',btFitBoxText);
 
+// ══════════ Retos ══════════
+// Un reto se tira en la misma captura de siempre (diana o teclado) y se guarda como Entrenamiento libre (setup_note = 'entrenamiento-libre'),
+// con la etiqueta "Reto: <nombre>". No hay tabla nueva: el resultado del reto NO se guarda aparte, se calcula siempre desde las flechas.
+//   Flecha alta y baja: formato libre 7×6 (7 flechas, 6 series). Por serie, conteo de las 6 más altas y de las 6 más bajas; el reto es la diferencia.
+//   36 dieces y Un 60: el largo no es fijo, así que cada flecha es su propia ronda (formato libre 1×N) y la app abre la ronda siguiente sola.
+// Estos tres retos se miden en "menos es mejor".
+const BT_RETOS=[
+  {id:'alta-baja', name:'Flecha alta y baja', tag:'6 series de 7',
+   rule:'Tira 6 series de 7 flechas. En cada serie se cuentan por separado las 6 flechas más altas y las 6 más bajas: salen dos conteos de 36. El reto es acercarlos. La diferencia total es el número a bajar, y 0 significa las 7 flechas iguales en las 6 series.'},
+  {id:'dieces36', name:'36 dieces', tag:'hasta 36 dieces',
+   rule:'Tira hasta completar 36 dieces (la X cuenta como 10) y anota cada flecha. El reto es lograrlo en las menos flechas posibles. 36 es lo mínimo.'},
+  {id:'sesenta', name:'Un 60', tag:'6 flechas por serie',
+   rule:'Tira 6 flechas. Los dieces se quedan en la paca y solo sacas y vuelves a tirar las de 9 para abajo. El reto es llegar a 60 en las menos series.'}
+];
+function btRetoById(id){ return BT_RETOS.find(function(r){ return r.id===id; })||null; }
+// ¿Esta sesión es un reto? Se reconoce por la etiqueta "Reto: <nombre>".
+function btRetoOf(s){
+  const l=String((s&&s.lbl)||''); if(l.indexOf('Reto: ')!==0) return null;
+  const n=l.slice(6); return BT_RETOS.find(function(r){ return r.name===n; })||null;
+}
+function btRetoFilled(v){ return v!==undefined && v!==null && v!==''; }
+function btRetoFlat(ends){
+  const out=[]; (ends||[]).forEach(function(e){ (Array.isArray(e)?e:[]).forEach(function(v){ if(btRetoFilled(v)) out.push(String(v)); }); }); return out;
+}
+
+// ── Cálculo de cada reto, siempre desde las flechas ──
+// Flecha alta y baja. Con 7 flechas por serie: alta = suma de las 6 más altas, baja = suma de las 6 más bajas.
+// alta − baja = (flecha mayor − flecha menor) de la serie, así que la diferencia total es la suma de esas diferencias.
+// Una serie con menos de 7 flechas no tiene conteo alto ni bajo todavía y no entra en la cuenta.
+function btRetoAB(ends){
+  const ser=[]; let hi=0, lo=0, diff=0, full=0;
+  (ends||[]).forEach(function(e,i){
+    const a=(Array.isArray(e)?e:[]).filter(btRetoFilled).map(String);
+    if(!a.length) return;
+    if(a.length<7){ ser.push({i:i,n:a.length,full:false}); return; }
+    const p=a.map(btAv), sum=p.reduce(function(x,y){ return x+y; },0), mx=Math.max.apply(null,p), mn=Math.min.apply(null,p);
+    const h=sum-mn, l=sum-mx;
+    ser.push({i:i,n:a.length,full:true,hi:h,lo:l,d:mx-mn}); hi+=h; lo+=l; diff+=mx-mn; full++;
+  });
+  return {id:'alta-baja',done:full>=6,value:full>=6?diff:null,hi:hi,lo:lo,diff:diff,full:full,ser:ser};
+}
+// 36 dieces: cuántas flechas hasta el décimo número 36 (X cuenta como 10).
+function btRetoD36(a){
+  let t=0, hit=null; const ms=[];
+  for(let k=0;k<a.length;k++){
+    if(btAv(a[k])===10){ t++; if(t%6===0) ms.push({tens:t,arrows:k+1}); if(t===36){ hit=k+1; break; } }
+  }
+  return {id:'dieces36',done:hit!==null,value:hit,tens:t,arrows:hit!==null?hit:a.length,ms:ms};
+}
+// Un 60: serie de 6; los dieces se quedan en la paca y solo se vuelve a tirar lo que no fue 10. La serie siguiente tiene tantas flechas como fallos hubo.
+// Marcador de la paca = los dieces que se quedaron + lo nuevo en los lugares que se vaciaron.
+function btRetoS60(a){
+  const vol=[]; let i=0, need=6, slots=null;
+  for(;;){
+    const take=a.slice(i,i+need);
+    if(take.length<need){
+      return {id:'sesenta',done:false,value:null,vol:vol,arrows:a.length,series:vol.length,
+              next:{series:vol.length+1,need:need,got:take.length},
+              tens:slots?slots.filter(function(v){ return btAv(v)===10; }).length:0,
+              score:slots?slots.reduce(function(t,v){ return t+btAv(v); },0):null};
+    }
+    i+=need;
+    if(slots===null) slots=take.slice(); else { let k=0; slots=slots.map(function(v){ return btAv(v)===10 ? v : take[k++]; }); }
+    const score=slots.reduce(function(t,v){ return t+btAv(v); },0), miss=slots.filter(function(v){ return btAv(v)!==10; }).length;
+    vol.push({shot:take,score:score,miss:miss});
+    if(miss===0) return {id:'sesenta',done:true,value:vol.length,vol:vol,arrows:i,series:vol.length,next:null,tens:6,score:score};
+    need=miss;
+  }
+}
+function btRetoCalc(id,ends){
+  if(id==='alta-baja') return btRetoAB(ends);
+  if(id==='dieces36') return btRetoD36(btRetoFlat(ends));
+  if(id==='sesenta') return btRetoS60(btRetoFlat(ends));
+  return null;
+}
+function btRetoText(c){
+  if(!c) return '';
+  if(c.id==='alta-baja') return c.done ? c.value+(c.value===1?' punto':' puntos')+' de diferencia' : 'Sin completar ('+c.full+' de 6 series)';
+  if(c.id==='dieces36') return c.done ? c.value+' flechas' : 'Sin completar ('+c.tens+' de 36 dieces)';
+  return c.done ? c.value+(c.value===1?' serie':' series') : 'Sin completar';
+}
+// Historial de intentos de un reto (más antiguo primero), opcionalmente de una sola modalidad
+function btRetoHist(id,g){
+  return btSessions.filter(function(s){ const r=btRetoOf(s); return r && r.id===id && (!g || s.g===g); })
+    .sort(function(a,b){ return new Date(a.date)-new Date(b.date); })
+    .map(function(s){ return {s:s,c:btRetoCalc(id,s.ends)}; });
+}
+function btRetoBest(id,g){
+  const v=btRetoHist(id,g).filter(function(x){ return x.c && x.c.done; }).map(function(x){ return x.c.value; });
+  return v.length ? Math.min.apply(null,v) : null;
+}
+
+// ── Pantalla de retos ──
+let btRetoG='outdoor';
+window.btRetoMod=function(g){ btRetoG=g; btRetoPaintList(); };
+window.btShowRetos=function(){
+  btRetoG='outdoor';
+  const pend=[]; if(window._cpPendingLeague) pend.push('una liga'); if(window._cpPendingTournament) pend.push('un torneo');
+  if(window._rtPendingPlanActivity && window._rtPendingPlanActivity.type==='conteo') pend.push('un conteo del plan semanal');
+  const el=document.getElementById('bt-reto-pend');
+  el.style.display=pend.length?'block':'none';
+  el.textContent=pend.length?'Tienes '+pend.join(' y ')+' pendiente: un reto se guarda como entrenamiento libre y NO se envía ahí. Para eso elige la modalidad normal.':'';
+  btRetoPaintList(); btShowS('bt-s-retos'); btScrollTo('bt-s-retos');
+};
+function btRetoPaintList(){
+  document.querySelectorAll('#bt-reto-mods .bt-lib-opt').forEach(function(b){ const on=b.dataset.v===btRetoG; b.classList.toggle('act',on); b.setAttribute('aria-pressed',on?'true':'false'); });
+  const m=function(v,l){ return '<div class="bt-metric"><div class="v">'+v+'</div><div class="l">'+l+'</div></div>'; };
+  document.getElementById('bt-reto-list').innerHTML=BT_RETOS.map(function(r){
+    const hist=btRetoHist(r.id,btRetoG), done=hist.filter(function(x){ return x.c.done; });
+    const best=btRetoBest(r.id,btRetoG), last=hist.length?hist[hist.length-1]:null;
+    const lastTxt=last ? (last.c.done ? String(last.c.value) : '—') : '—';
+    const recent=hist.slice(-6).map(function(x){
+      return '<button type="button" class="bt-fp" onclick="btOpenSession(\''+btEsc(x.s.id)+'\')" aria-label="Ver este intento">'+(x.c.done?x.c.value:'—')+'</button>';
+    }).join('');
+    return '<div class="bt-card bt-reto"><div class="bt-reto-h"><div class="bt-reto-t">'+btEsc(r.name)+'</div><span class="bt-pill" style="font-size:10px">'+btEsc(r.tag)+'</span></div>'+
+      '<div class="bt-reto-r">'+btEsc(r.rule)+'</div>'+
+      '<div class="bt-reto-m">'+m(best===null?'—':best,'Mejor')+m(lastTxt,'Último')+m(hist.length,'Intentos')+'</div>'+
+      (recent?'<div class="bt-reto-hist"><span>Últimos intentos:</span>'+recent+'</div>':'')+
+      '<button type="button" class="bt-btn bt-btn-p" onclick="btStartReto(\''+r.id+'\')">Activar y tirar</button></div>';
+  }).join('');
+}
+
+// ── Empezar un reto ──
+window.btStartReto=function(id){
+  const r=btRetoById(id); if(!r) return;
+  const flat=(id!=='alta-baja');
+  const apr=flat?1:7, rondas=flat?1:6, mode=btRetoG+'-libre-'+apr+'x'+rondas, m=btRegLibre(mode); if(!m) return;
+  btCurMode=mode;
+  btState={active:true,mode:mode,g:m.g,rondas:m.rondas,apR:m.apR,vals:m.vals,sp:m.sp,ends:Array.from({length:m.rondas},function(){ return []; }),cur:0,slot:0,max:m.max,face:btSessionFace(mode),impacts:[],libre:true,reto:{id:id}};
+  btShowS('bt-s-sesion'); btRenderEnd();
+};
+
+// ── Retos de largo variable (apR = 1): la ronda siguiente se abre sola ──
+function btRetoSyncMode(){
+  const st=btState; if(!st.reto || st.apR!==1) return;
+  const mode=st.g+'-libre-1x'+st.rondas, m=btRegLibre(mode);
+  if(m){ st.mode=mode; st.max=m.max; btCurMode=mode; }
+}
+function btRetoTrim(){            // quita las rondas vacías del final (la que quedó abierta esperando la siguiente flecha)
+  const st=btState;
+  while(st.ends.length>1 && !(st.ends[st.ends.length-1]||[]).filter(btRetoFilled).length) st.ends.pop();
+  st.rondas=st.ends.length; st.cur=Math.min(st.cur,st.rondas-1); if(st.cur<0) st.cur=0; st.slot=0;
+  btRetoSyncMode();
+}
+function btRetoAdvance(){         // se llama después de cada flecha; devuelve true si ya repintó
+  const st=btState, c=btRetoCalc(st.reto.id,st.ends);
+  if(c && c.done){ btRetoTrim(); btShowResumen(); return true; }
+  if(st.cur===st.ends.length-1){
+    st.ends.push([]); st.rondas=st.ends.length; st.cur++; st.slot=0; btRetoSyncMode(); btRenderEnd(); return true;
+  }
+  return false;
+}
+// Deshacer: borra la última flecha aunque esté en la ronda anterior (cada flecha es una ronda)
+function btRetoUndo(){
+  const st=btState; if(!st || !st.reto || st.apR!==1) return false;
+  const cur=st.ends[st.cur]||[];
+  if(cur.length){ cur.length=0; btDropImpact(st.cur,0); st.slot=0; btRenderEnd(); return true; }
+  if(st.cur>0){
+    st.ends.pop(); st.rondas=st.ends.length; st.cur--; st.ends[st.cur]=[]; btDropImpact(st.cur,0); st.slot=0; btRetoSyncMode(); btRenderEnd();
+  }
+  return true;
+}
+window.btRetoFinish=function(){
+  const st=btState; if(!st.active || !st.reto) return;
+  if(!btRetoFlat(st.ends).length){ btNotify('Todavía no hay flechas. Tira al menos una o cancela con la ✕.'); return; }
+  btRetoTrim(); btShowResumen();
+};
+// Desde el resumen: volver a la captura (con o sin deshacer la última flecha)
+window.btRetoResume=function(undo){
+  const st=btState; if(!st.active || !st.reto || st.apR!==1) return;
+  st.ends.push([]); st.rondas=st.ends.length; st.cur=st.ends.length-1; st.slot=0; st.fromResumen=false; btRetoSyncMode();
+  btShowS('bt-s-sesion');
+  if(undo) btRetoUndo(); else btRenderEnd();
+  btScrollTo('bt-s-sesion');
+};
+function btRetoFinalize(){ if(btState && btState.reto && btState.apR===1) btRetoTrim(); }
+
+// ── Marcador en vivo, arriba de la captura ──
+function btRetoPaint(){
+  const hud=document.getElementById('bt-reto-hud'), st=btState;
+  const strip=document.getElementById('bt-endstrip'), nav=document.getElementById('bt-nav-row'), fin=document.getElementById('bt-reto-fin');
+  if(!hud) return;
+  if(!st || !st.active || !st.reto){
+    hud.style.display='none'; if(strip) strip.style.display=''; if(nav) nav.style.display=''; if(fin) fin.style.display='none'; return;
+  }
+  const r=btRetoById(st.reto.id), c=btRetoCalc(r.id,st.ends), flat=(st.apR===1), best=btRetoBest(r.id,st.g);
+  const bestTxt=best===null?'aún sin marca':String(best);
+  const m=function(v,l){ return '<div class="bt-metric"><div class="v">'+v+'</div><div class="l">'+l+'</div></div>'; };
+  let h='<div class="bt-sec">Reto · '+btEsc(r.name)+'</div>', sub=r.name, plbl=null, pct=null;
+  if(r.id==='alta-baja'){
+    sub+=' · Serie '+(st.cur+1)+' de '+st.rondas;
+    h+='<div class="bt-reto-m">'+m(c.diff,'Diferencia')+m(c.hi,'Conteo alto')+m(c.lo,'Conteo bajo')+'</div>';
+    h+='<div class="bt-reto-line">Series completas: '+c.full+' de 6 · Tu mejor: '+bestTxt+' · Meta: 0</div>';
+    const done=c.ser.filter(function(x){ return x.full; });
+    if(done.length) h+='<div class="bt-reto-line">'+done.map(function(x){ return 'S'+(x.i+1)+' '+x.hi+' / '+x.lo+' (dif. '+x.d+')'; }).join(' · ')+'</div>';
+  } else if(r.id==='dieces36'){
+    sub+=' · '+c.tens+' de 36 dieces'; plbl=c.tens+'/36'; pct=Math.round(c.tens/36*100);
+    h+='<div class="bt-reto-m">'+m(c.tens+'/36','Dieces')+m(c.arrows,'Flechas')+m(36-c.tens,'Faltan')+'</div>';
+    h+='<div class="bt-reto-line">Mínimo posible: 36 flechas · Tu mejor: '+bestTxt+'</div>';
+  } else {
+    const n=c.next||{series:c.series,need:0,got:0};
+    sub+=' · Serie '+n.series; plbl='Serie '+n.series; pct=Math.round(c.tens/6*100);
+    h+='<div class="bt-reto-m">'+m(n.series,'Serie')+m(c.tens+'/6','En la paca')+m(Math.max(0,n.need-n.got),'Por tirar')+'</div>';
+    h+='<div class="bt-reto-line">'+(c.score===null?'Primera serie: tira las 6 flechas.':'Marcador de la paca: '+c.score+'. Saca las flechas de 9 para abajo y vuelve a tirar solo esas.')+' · Tu mejor: '+bestTxt+'</div>';
+  }
+  hud.innerHTML=h; hud.style.display='block';
+  document.getElementById('bt-ses-title').textContent=(BT_GLABELS[st.g]||'')+' · Reto';
+  document.getElementById('bt-ses-sub').textContent=sub;
+  if(flat){
+    if(plbl!==null) document.getElementById('bt-ses-plbl').textContent=plbl;
+    if(pct!==null) document.getElementById('bt-ses-pf').style.width=pct+'%';
+  }
+  if(strip) strip.style.display=flat?'none':'';
+  if(nav) nav.style.display=flat?'none':'';
+  if(fin) fin.style.display=flat?'block':'none';
+}
+
+// ── Resultado del reto: en el resumen y en el detalle de la sesión ──
+function btRetoCardHtml(c){
+  const r=btRetoById(c.id), m=function(v,l){ return '<div class="bt-metric"><div class="v">'+v+'</div><div class="l">'+l+'</div></div>'; };
+  let h='<div class="bt-card bt-reto"><div class="bt-sec">Reto · '+btEsc(r.name)+'</div><div class="bt-reto-big">'+btEsc(btRetoText(c))+'</div>';
+  if(c.id==='alta-baja'){
+    h+='<div class="bt-reto-m">'+m(c.hi,'Conteo alto')+m(c.lo,'Conteo bajo')+m(c.diff,'Diferencia')+'</div>';
+    const rows=c.ser.filter(function(x){ return x.full; });
+    if(rows.length){
+      h+='<div style="margin-top:10px"><div class="bt-rt-row h"><span>Serie</span><span>Alta</span><span>Baja</span><span>Dif.</span></div>'+
+        rows.map(function(x){ return '<div class="bt-rt-row"><span>'+(x.i+1)+'</span><span>'+x.hi+'</span><span>'+x.lo+'</span><span><b>'+x.d+'</b></span></div>'; }).join('')+'</div>';
+    }
+    h+='<div class="bt-reto-line">Conteo alto: las 6 flechas más altas de cada serie. Conteo bajo: las 6 más bajas. Se guardan las 7 flechas de cada serie, no 12 impactos.</div>';
+  } else if(c.id==='dieces36'){
+    h+='<div class="bt-reto-m">'+m(c.tens,'Dieces')+m(c.arrows,'Flechas')+m(c.done?(c.arrows-36):'—','Sobre el mínimo')+'</div>';
+    if(c.ms.length){
+      let prev=0;
+      h+='<div style="margin-top:10px"><div class="bt-rt-row c3 h"><span>Dieces</span><span>Flecha n.º</span><span>Flechas del tramo</span></div>'+
+        c.ms.map(function(x){ const d=x.arrows-prev; prev=x.arrows; return '<div class="bt-rt-row c3"><span>'+x.tens+'</span><span>'+x.arrows+'</span><span><b>'+d+'</b></span></div>'; }).join('')+'</div>';
+    }
+  } else {
+    h+='<div class="bt-reto-m">'+m(c.series,'Series')+m(c.arrows,'Flechas tiradas')+m(c.done?60:(c.score===null?'—':c.score),'Marcador')+'</div>';
+    if(c.vol.length){
+      h+='<div style="margin-top:10px"><div class="bt-rt-row c3 h"><span>Serie</span><span>Flechas</span><span>Marcador</span></div>'+
+        c.vol.map(function(x,i){ return '<div class="bt-rt-row c3"><span>'+(i+1)+'</span><span>'+x.shot.map(btEsc).join(' ')+'</span><span><b>'+x.score+'</b></span></div>'; }).join('')+'</div>';
+    }
+  }
+  return h+'</div>';
+}
+function btRetoDetailHtml(s){
+  const r=btRetoOf(s); if(!r) return '';
+  const c=btRetoCalc(r.id,s.ends); return c ? btRetoCardHtml(c) : '';
+}
+function btRetoResumenPaint(){
+  const box=document.getElementById('bt-res-reto'), card=document.getElementById('bt-res-endscard'); if(!box) return;
+  const st=btState;
+  let rid=st.reto ? st.reto.id : null;
+  if(!rid && st.editId){ const x=btSessions.find(function(q){ return String(q.id)===String(st.editId); }), r=x&&btRetoOf(x); if(r) rid=r.id; }
+  if(!rid){ box.innerHTML=''; if(card) card.style.display=''; return; }
+  const c=btRetoCalc(rid,st.ends); let h=c?btRetoCardHtml(c):'';
+  if(st.reto && st.apR===1){
+    h+='<div style="display:flex;gap:8px;margin:0 0 10px"><button type="button" class="bt-btn bt-btn-sm" style="margin-top:0" onclick="btRetoResume(true)">← Deshacer la última flecha</button>'+
+       (c && c.done ? '' : '<button type="button" class="bt-btn bt-btn-sm bt-btn-p" style="margin-top:0" onclick="btRetoResume(false)">Seguir tirando</button>')+'</div>';
+    if(card) card.style.display='none';
+    const note=document.getElementById('bt-res-note');
+    if(note){ note.className='bt-warn info'; note.textContent=(c && c.done) ? '' : 'El reto no se completó: se guarda igual, marcado como sin completar.'; }
+  } else if(card) card.style.display='';
+  box.innerHTML=h;
+}
+// Al guardar: avisa el resultado y cómo quedó contra tu mejor marca de esa modalidad
+function btRetoAfterSave(s){
+  const r=btRetoOf(s); if(!r) return;
+  const c=btRetoCalc(r.id,s.ends);
+  let msg='✓ Reto guardado';
+  if(c && c.done){
+    const prev=btRetoHist(r.id,s.g).filter(function(x){ return x.s!==s && x.c.done; }).map(function(x){ return x.c.value; });
+    const best=prev.length?Math.min.apply(null,prev):null;
+    msg+=': '+btRetoText(c)+(best===null?' (primer intento completo)':(c.value<best?' · nueva mejor marca (antes '+best+')':(c.value===best?' · igualas tu mejor marca':' · tu mejor marca es '+best)));
+  } else msg+=' (sin completar)';
+  if(typeof showToast==='function') showToast(msg);
+}
+
 // ══════════ Entrenamiento libre ══════════
 // Sin formato fijo: eliges modalidad, flechas por ronda y rondas, y capturas los impactos como siempre (diana y teclado).
 // Se guarda con la categoría "Entrenamiento libre" para poder filtrarlo en el historial, y con un formato propio (ver btRegLibre).
@@ -7995,7 +8327,7 @@ function btDraftSave(){
     const d={ v:1, uid:uid, savedAt:new Date().toISOString(), screen:(res && res.style.display==='block')?'resumen':'sesion',
       st:{ mode:st.mode, g:st.g, rondas:st.rondas, apR:st.apR, vals:st.vals, sp:st.sp, max:st.max, cur:st.cur, slot:st.slot, face:st.face||null,
            ends:st.ends.map(function(e){ return Array.from({length:st.apR},function(_,k){ return e[k]===undefined?null:e[k]; }); }),
-           impacts:st.impacts||[], libre:!!st.libre, ext:st.ext||null, team:st.team||null, fromResumen:!!st.fromResumen },
+           impacts:st.impacts||[], libre:!!st.libre, ext:st.ext||null, team:st.team||null, reto:st.reto||null, fromResumen:!!st.fromResumen },
       notes:(document.getElementById('bt-notes')||{}).value||'', setupNote:(document.getElementById('bt-setup-note')||{}).value||'',
       pend:{ league:window._cpPendingLeague||null, tournament:window._cpPendingTournament||null, plan:window._rtPendingPlanActivity||null } };
     localStorage.setItem(BT_DRAFT_KEY(uid),JSON.stringify(d));
@@ -8040,7 +8372,8 @@ function btDraftRestore(){
   const ends=s.ends.map(function(e){ const a=[]; (Array.isArray(e)?e:[]).forEach(function(v,k){ if(v!==null && v!==undefined && v!=='') a[k]=v; }); return a; });
   btCurMode=s.mode;
   btState={ active:true, mode:s.mode, g:s.g, rondas:s.rondas, apR:s.apR, vals:s.vals, sp:s.sp, max:s.max, ends:ends, cur:Math.min(Math.max(0,s.cur|0),s.rondas-1), slot:Math.max(0,s.slot|0),
-            face:s.face||null, impacts:Array.isArray(s.impacts)?s.impacts:[], libre:!!s.libre, ext:s.ext||undefined, team:s.team||undefined, fromResumen:!!s.fromResumen };
+            face:s.face||null, impacts:Array.isArray(s.impacts)?s.impacts:[], libre:!!s.libre, ext:s.ext||undefined, team:s.team||undefined, reto:(s.reto && btRetoById(s.reto.id))?{id:s.reto.id}:undefined, fromResumen:!!s.fromResumen };
+  if(!btState.reto) delete btState.reto;
   if(!btState.ext) delete btState.ext;
   if(!btState.team) delete btState.team;
   document.getElementById('bt-notes').value=d.notes||''; const sn=document.getElementById('bt-setup-note'); if(sn) sn.value=d.setupNote||'';
