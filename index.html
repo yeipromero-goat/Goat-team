@@ -1440,9 +1440,12 @@ html.bt-light .page-title{--ic-accent:#d9962a}
     <div class="sb-divider"></div>
     <div style="font-size:9px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,0.2);padding:4px 12px 2px">Entrenamiento</div>
 
+    <!-- BIOMECÁNICA oculta por ahora. Para volver: quita el atributo hidden de este div y pon BIOMEC_ENABLED = true en 08-foot.html -->
+    <div id="sb-biomec-wrap" hidden>
     <div class="sb-item" id="sb-biomec" onclick="switchTab('biomec',this)">
       <span class="sb-item-icon"><svg class="ic" aria-hidden="true"><use href="#ic-pose"/></svg></span>
       <span class="sb-item-label">Biomecánica</span>
+    </div>
     </div>
     <div class="sb-item" id="sb-rutina" onclick="switchTab('rutina',this)">
       <span class="sb-item-icon"><svg class="ic" aria-hidden="true"><use href="#ic-calendar"/></svg></span>
@@ -2409,7 +2412,14 @@ window._onGameFinished_guide = function(){
 // Para volver: GAME_ENABLED = true y quitar el atributo hidden del bloque Juego en 02-nav.html.
 const GAME_ENABLED = false;
 const GAME_TABS    = ['score','cards','mi-arco'];
-function _gateTab(id){ return (!GAME_ENABLED && GAME_TABS.indexOf(id) !== -1) ? 'bitacora' : id; }
+// ── BIOMECÁNICA: oculta por ahora ─────────────────────────────────────────
+// false = no se puede abrir (ni por el menú ni escribiendo la URL); /entrenamiento abre Plan semanal.
+// Para volver: BIOMEC_ENABLED = true y quitar el atributo hidden de #sb-biomec-wrap en 02-nav.html.
+const BIOMEC_ENABLED = false;
+function _gateTab(id){
+  if(!BIOMEC_ENABLED && id === 'biomec') return 'rutina';
+  return (!GAME_ENABLED && GAME_TABS.indexOf(id) !== -1) ? 'bitacora' : id;
+}
 
 // ── ROUTE MAP ──────────────────────────────────────────────────────────────
 const ROUTE_TO_TAB = {
