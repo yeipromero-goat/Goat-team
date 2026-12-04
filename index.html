@@ -16465,10 +16465,64 @@ button.rt-ban:focus-visible{outline:3px solid var(--rt-amber);outline-offset:2px
 .rt-tf-btn{min-height:38px;padding:6px 14px;border-radius:14px;border:2px solid var(--rt-navy);background:var(--rt-navy);color:#fff;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
 .rt-tf-btn.rt-tf-act{background:#fffffc;color:#182440;border-color:#000}
 .rt-sheet-panel select.rt-input{margin-bottom:0}
+/* ═══ FILTROS DEL COACH · visibles en "Arqueros" ═══ */
+.rt-quick{margin:0 0 12px}
+.rt-searchbox{position:relative;margin:0 0 10px}
+.rt-searchbox .rt-input{min-height:48px;padding-right:44px;border-radius:14px;font-size:16px;-webkit-appearance:none;appearance:none}
+.rt-searchbox .rt-input::-webkit-search-cancel-button{display:none}
+.rt-q-x{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:40px;height:40px;border:none;border-radius:50%;background:transparent;color:var(--rt-ink-2);font-size:24px;line-height:1;cursor:pointer}
+.rt-q-x:focus-visible{outline:3px solid var(--rt-amber);outline-offset:1px}
+.rt-lbl{margin:0 0 6px;font-size:11px;font-weight:800;letter-spacing:0.07em;text-transform:uppercase;color:var(--rt-ink-3)}
+.rt-chip .rt-n{font-size:12px;font-weight:800;opacity:0.85}
+.rt-chip[disabled]{opacity:0.4;cursor:default}
+.rt-fchips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 4px}
+.rt-fchips:empty{display:none}
+.rt-fc{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:4px 10px 4px 12px;border:1.5px solid var(--rt-navy);border-radius:16px;background:#fffffc;color:var(--rt-ink);font-size:12px;font-weight:700;cursor:pointer}
+.rt-fc::after{content:"×";font-size:16px;line-height:1;color:var(--rt-ink-3)}
+.rt-fc:focus-visible{outline:3px solid var(--rt-amber);outline-offset:2px}
+.rt-qnote{width:100%;padding:8px 12px;border:1px solid var(--rt-down);border-radius:10px;color:var(--rt-down);font-size:12px;font-weight:600}
 /* ── aviso ── */
 .rt-toast{position:fixed;bottom:84px;left:50%;transform:translateX(-50%) translateY(70px);opacity:0;visibility:hidden;max-width:calc(100% - 32px);box-sizing:border-box;padding:11px 18px;border-radius:14px;background:#182440;border:2px solid #fffffc;color:#fff;font-size:14px;font-weight:700;text-align:center;z-index:5000;transition:transform .25s ease,opacity .25s ease,visibility .25s;pointer-events:none}
 .rt-toast.show{transform:translateX(-50%) translateY(0);opacity:1;visibility:visible}
 .rt-toast.ok{border-color:#7be8a6;color:#7be8a6}
+/* ═══ TEMA PLENO · solo estilos ═══
+   Misma receta que Competencias y Puntuaciones: marco dorado, filo interior, bisel, casetón diminuto y greca como separador.
+   Las ventanas emergentes oscuras no se tocan. Para volver atrás, borra este bloque completo. */
+.rt-app{
+  --rt-gild:linear-gradient(145deg,#e6cd95,#9b7a40 50%,#dcc289);
+  --rt-gild-dk:linear-gradient(145deg,#c9a24f,#7a5b25 50%,#b48a3c);
+  --rt-gold:#c9a86a;
+  --rt-coffer:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 44 44' opacity='.11'%3E%3Crect x='3' y='3' width='38' height='38' fill='rgba(255,255,255,.05)' stroke='%23c9a86a' stroke-width='2.4'/%3E%3Cg transform='translate(22 22) scale(.58) translate(-22 -22)'%3E%3Cg fill='%23c9a86a'%3E%3Cellipse cx='20.0' cy='33.5' rx='1.6' ry='3.2' transform='rotate(82.0 20.0 33.5)'/%3E%3Cellipse cx='19.5' cy='36.2' rx='1.6' ry='3.2' transform='rotate(118.0 19.5 36.2)'/%3E%3Cellipse cx='16.0' cy='32.1' rx='1.6' ry='3.2' transform='rotate(102.7 16.0 32.1)'/%3E%3Cellipse cx='14.6' cy='34.4' rx='1.6' ry='3.2' transform='rotate(138.7 14.6 34.4)'/%3E%3Cellipse cx='12.9' cy='29.3' rx='1.6' ry='3.2' transform='rotate(123.4 12.9 29.3)'/%3E%3Cellipse cx='10.7' cy='31.0' rx='1.6' ry='3.2' transform='rotate(159.4 10.7 31.0)'/%3E%3Cellipse cx='10.9' cy='25.6' rx='1.6' ry='3.2' transform='rotate(144.1 10.9 25.6)'/%3E%3Cellipse cx='8.3' cy='26.4' rx='1.6' ry='3.2' transform='rotate(180.1 8.3 26.4)'/%3E%3Cellipse cx='10.3' cy='21.4' rx='1.6' ry='3.2' transform='rotate(164.9 10.3 21.4)'/%3E%3Cellipse cx='7.6' cy='21.3' rx='1.6' ry='3.2' transform='rotate(200.9 7.6 21.3)'/%3E%3Cellipse cx='11.3' cy='17.3' rx='1.6' ry='3.2' transform='rotate(185.6 11.3 17.3)'/%3E%3Cellipse cx='8.8' cy='16.2' rx='1.6' ry='3.2' transform='rotate(221.6 8.8 16.2)'/%3E%3Cellipse cx='13.6' cy='13.8' rx='1.6' ry='3.2' transform='rotate(206.3 13.6 13.8)'/%3E%3Cellipse cx='11.7' cy='11.9' rx='1.6' ry='3.2' transform='rotate(242.3 11.7 11.9)'/%3E%3Cellipse cx='17.1' cy='11.4' rx='1.6' ry='3.2' transform='rotate(227.0 17.1 11.4)'/%3E%3Cellipse cx='15.9' cy='8.9' rx='1.6' ry='3.2' transform='rotate(263.0 15.9 8.9)'/%3E%3Cellipse cx='24.0' cy='33.5' rx='1.6' ry='3.2' transform='rotate(98.0 24.0 33.5)'/%3E%3Cellipse cx='24.5' cy='36.2' rx='1.6' ry='3.2' transform='rotate(62.0 24.5 36.2)'/%3E%3Cellipse cx='28.0' cy='32.1' rx='1.6' ry='3.2' transform='rotate(77.3 28.0 32.1)'/%3E%3Cellipse cx='29.4' cy='34.4' rx='1.6' ry='3.2' transform='rotate(41.3 29.4 34.4)'/%3E%3Cellipse cx='31.1' cy='29.3' rx='1.6' ry='3.2' transform='rotate(56.6 31.1 29.3)'/%3E%3Cellipse cx='33.3' cy='31.0' rx='1.6' ry='3.2' transform='rotate(20.6 33.3 31.0)'/%3E%3Cellipse cx='33.1' cy='25.6' rx='1.6' ry='3.2' transform='rotate(35.9 33.1 25.6)'/%3E%3Cellipse cx='35.7' cy='26.4' rx='1.6' ry='3.2' transform='rotate(-0.1 35.7 26.4)'/%3E%3Cellipse cx='33.7' cy='21.4' rx='1.6' ry='3.2' transform='rotate(15.1 33.7 21.4)'/%3E%3Cellipse cx='36.4' cy='21.3' rx='1.6' ry='3.2' transform='rotate(-20.9 36.4 21.3)'/%3E%3Cellipse cx='32.7' cy='17.3' rx='1.6' ry='3.2' transform='rotate(-5.6 32.7 17.3)'/%3E%3Cellipse cx='35.2' cy='16.2' rx='1.6' ry='3.2' transform='rotate(-41.6 35.2 16.2)'/%3E%3Cellipse cx='30.4' cy='13.8' rx='1.6' ry='3.2' transform='rotate(-26.3 30.4 13.8)'/%3E%3Cellipse cx='32.3' cy='11.9' rx='1.6' ry='3.2' transform='rotate(-62.3 32.3 11.9)'/%3E%3Cellipse cx='26.9' cy='11.4' rx='1.6' ry='3.2' transform='rotate(-47.0 26.9 11.4)'/%3E%3Cellipse cx='28.1' cy='8.9' rx='1.6' ry='3.2' transform='rotate(-83.0 28.1 8.9)'/%3E%3C/g%3E%3Ccircle cx='22' cy='22' r='13' fill='none' stroke='%23c9a86a' stroke-width='1.8'/%3E%3Ccircle cx='22' cy='22' r='8.5' fill='none' stroke='%23c9a86a' stroke-width='2.4'/%3E%3Ccircle cx='22' cy='22' r='5.5' fill='none' stroke='%23c9a86a' stroke-width='2.4'/%3E%3Ccircle cx='22' cy='22' r='2.2' fill='%23f6e3b0'/%3E%3C/g%3E%3C/svg%3E");
+  --rt-coffer-ink:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 44 44' opacity='.07'%3E%3Crect x='3' y='3' width='38' height='38' fill='rgba(24,36,64,.04)' stroke='%23182440' stroke-width='2.4'/%3E%3Cg transform='translate(22 22) scale(.58) translate(-22 -22)'%3E%3Cg fill='%23182440'%3E%3Cellipse cx='20.0' cy='33.5' rx='1.6' ry='3.2' transform='rotate(82.0 20.0 33.5)'/%3E%3Cellipse cx='19.5' cy='36.2' rx='1.6' ry='3.2' transform='rotate(118.0 19.5 36.2)'/%3E%3Cellipse cx='16.0' cy='32.1' rx='1.6' ry='3.2' transform='rotate(102.7 16.0 32.1)'/%3E%3Cellipse cx='14.6' cy='34.4' rx='1.6' ry='3.2' transform='rotate(138.7 14.6 34.4)'/%3E%3Cellipse cx='12.9' cy='29.3' rx='1.6' ry='3.2' transform='rotate(123.4 12.9 29.3)'/%3E%3Cellipse cx='10.7' cy='31.0' rx='1.6' ry='3.2' transform='rotate(159.4 10.7 31.0)'/%3E%3Cellipse cx='10.9' cy='25.6' rx='1.6' ry='3.2' transform='rotate(144.1 10.9 25.6)'/%3E%3Cellipse cx='8.3' cy='26.4' rx='1.6' ry='3.2' transform='rotate(180.1 8.3 26.4)'/%3E%3Cellipse cx='10.3' cy='21.4' rx='1.6' ry='3.2' transform='rotate(164.9 10.3 21.4)'/%3E%3Cellipse cx='7.6' cy='21.3' rx='1.6' ry='3.2' transform='rotate(200.9 7.6 21.3)'/%3E%3Cellipse cx='11.3' cy='17.3' rx='1.6' ry='3.2' transform='rotate(185.6 11.3 17.3)'/%3E%3Cellipse cx='8.8' cy='16.2' rx='1.6' ry='3.2' transform='rotate(221.6 8.8 16.2)'/%3E%3Cellipse cx='13.6' cy='13.8' rx='1.6' ry='3.2' transform='rotate(206.3 13.6 13.8)'/%3E%3Cellipse cx='11.7' cy='11.9' rx='1.6' ry='3.2' transform='rotate(242.3 11.7 11.9)'/%3E%3Cellipse cx='17.1' cy='11.4' rx='1.6' ry='3.2' transform='rotate(227.0 17.1 11.4)'/%3E%3Cellipse cx='15.9' cy='8.9' rx='1.6' ry='3.2' transform='rotate(263.0 15.9 8.9)'/%3E%3Cellipse cx='24.0' cy='33.5' rx='1.6' ry='3.2' transform='rotate(98.0 24.0 33.5)'/%3E%3Cellipse cx='24.5' cy='36.2' rx='1.6' ry='3.2' transform='rotate(62.0 24.5 36.2)'/%3E%3Cellipse cx='28.0' cy='32.1' rx='1.6' ry='3.2' transform='rotate(77.3 28.0 32.1)'/%3E%3Cellipse cx='29.4' cy='34.4' rx='1.6' ry='3.2' transform='rotate(41.3 29.4 34.4)'/%3E%3Cellipse cx='31.1' cy='29.3' rx='1.6' ry='3.2' transform='rotate(56.6 31.1 29.3)'/%3E%3Cellipse cx='33.3' cy='31.0' rx='1.6' ry='3.2' transform='rotate(20.6 33.3 31.0)'/%3E%3Cellipse cx='33.1' cy='25.6' rx='1.6' ry='3.2' transform='rotate(35.9 33.1 25.6)'/%3E%3Cellipse cx='35.7' cy='26.4' rx='1.6' ry='3.2' transform='rotate(-0.1 35.7 26.4)'/%3E%3Cellipse cx='33.7' cy='21.4' rx='1.6' ry='3.2' transform='rotate(15.1 33.7 21.4)'/%3E%3Cellipse cx='36.4' cy='21.3' rx='1.6' ry='3.2' transform='rotate(-20.9 36.4 21.3)'/%3E%3Cellipse cx='32.7' cy='17.3' rx='1.6' ry='3.2' transform='rotate(-5.6 32.7 17.3)'/%3E%3Cellipse cx='35.2' cy='16.2' rx='1.6' ry='3.2' transform='rotate(-41.6 35.2 16.2)'/%3E%3Cellipse cx='30.4' cy='13.8' rx='1.6' ry='3.2' transform='rotate(-26.3 30.4 13.8)'/%3E%3Cellipse cx='32.3' cy='11.9' rx='1.6' ry='3.2' transform='rotate(-62.3 32.3 11.9)'/%3E%3Cellipse cx='26.9' cy='11.4' rx='1.6' ry='3.2' transform='rotate(-47.0 26.9 11.4)'/%3E%3Cellipse cx='28.1' cy='8.9' rx='1.6' ry='3.2' transform='rotate(-83.0 28.1 8.9)'/%3E%3C/g%3E%3Ccircle cx='22' cy='22' r='13' fill='none' stroke='%23182440' stroke-width='1.8'/%3E%3Ccircle cx='22' cy='22' r='8.5' fill='none' stroke='%23182440' stroke-width='2.4'/%3E%3Ccircle cx='22' cy='22' r='5.5' fill='none' stroke='%23182440' stroke-width='2.4'/%3E%3Ccircle cx='22' cy='22' r='2.2' fill='%23f6e3b0'/%3E%3C/g%3E%3C/svg%3E");
+  --rt-greca:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='14' viewBox='0 0 20 14'%3E%3Cpath d='M0 13 H20 M2 13 V2 H16 V9 H7 V5.5 H11.5' fill='none' stroke='%23182440' stroke-opacity='.4' stroke-width='1.6'/%3E%3C/svg%3E");
+  --rt-greca-v:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='20' viewBox='0 0 14 20'%3E%3Cpath d='M13 0 V20 M13 2 H2 V16 H9 V7 H5.5 V11.5' fill='none' stroke='%23182440' stroke-opacity='.5' stroke-width='1.6'/%3E%3C/svg%3E");
+}
+.rt-app .rt-ban{border:4px solid transparent;border-radius:20px;background-color:transparent;
+  background-image:var(--rt-coffer),var(--bb),var(--rt-gild);
+  background-size:22px 22px,auto,auto;background-repeat:repeat,no-repeat,no-repeat;
+  background-origin:padding-box,padding-box,border-box;background-clip:padding-box,padding-box,border-box;
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.16),inset 0 -26px 34px -24px rgba(0,0,0,.55),0 10px 18px -12px rgba(27,39,67,.55)}
+.rt-app .rt-ban::before{inset:0;border-radius:16px;border:1.5px solid rgba(201,168,106,.8)}
+.rt-app .rt-ban-amber{background-image:var(--rt-coffer-ink),var(--bb),var(--rt-gild-dk)}
+.rt-app .rt-ban-amber::before{border-color:rgba(24,36,64,.5)}
+.rt-app .rt-ban-art{clip-path:none;background:#fffffc;box-shadow:inset 1px 0 0 rgba(201,168,106,.9)}
+.rt-app .rt-ban-art::before{clip-path:none;background-image:var(--rt-coffer-ink),linear-gradient(165deg,#fffffc 0%,#e9eef6 100%);background-size:22px 22px,auto}
+.rt-app .rt-ban-art::after{content:"";position:absolute;left:0;top:0;bottom:0;width:16px;background:var(--rt-greca-v) center top/14px 20px repeat-y,#f6f1e2;border-right:1.5px solid var(--rt-gold)}
+.rt-app .rt-ban-art>svg{left:62%;width:64%;transform:translate(-50%,-50%)}
+symbol[id^="rt-art-"] > polygon:first-child{stroke:#c9a86a;stroke-opacity:1;stroke-width:1.8}
+symbol[id^="rt-art-"] > circle[r="1.7"]{fill:#e6cd95}
+symbol[id^="rt-art-"] path[fill="#fff"]{fill:#c9a86a}
+.rt-app .rt-stat{background-color:rgba(10,18,36,.45);background-image:var(--rt-coffer);background-size:22px 22px;border:1px solid rgba(201,168,106,.7)}
+.rt-app .rt-stat .v{color:var(--rt-amber)}
+.rt-app .rt-weeknav{border-color:transparent;border-width:3px;background-color:transparent;background-image:var(--rt-coffer),linear-gradient(var(--rt-navy),var(--rt-navy)),var(--rt-gild);background-size:22px 22px,auto,auto;background-repeat:repeat,no-repeat,no-repeat;background-origin:padding-box,padding-box,border-box;background-clip:padding-box,padding-box,border-box;box-shadow:inset 0 0 0 1.5px rgba(201,168,106,.7),0 8px 14px -10px rgba(27,39,67,.5)}
+.rt-app .rt-chip:not(.act),.rt-app .rt-day-pill.on,.rt-app .rt-back,.rt-app .rt-tf-btn:not(.rt-tf-act){box-shadow:inset 0 0 0 1px rgba(201,168,106,.6)}
+.rt-app .rt-form-card,.rt-app .rt-row{border-color:rgba(201,168,106,.7);box-shadow:inset 0 0 0 1px rgba(201,168,106,.25)}
+.rt-app .rt-btn-a{border-color:#9b7a40;box-shadow:inset 0 0 0 1px rgba(255,255,255,.55),0 3px 8px rgba(27,39,67,.25)}
+.rt-app .rt-btn-s{border-color:rgba(155,122,64,.8)}
+html.rt-claro .rt-app .rt-hd{border-top:0;padding-top:22px;background-image:var(--rt-greca);background-repeat:repeat-x;background-size:20px 14px;background-position:left top}
+html.rt-claro .rt-app .rt-hd.first{padding-top:0;background-image:none}
+.rt-app .rt-fc{box-shadow:inset 0 0 0 1px rgba(201,168,106,.6)}
+/* ═══ fin del TEMA PLENO ═══
 </style>
 
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -16731,6 +16785,10 @@ button.rt-ban:focus-visible{outline:3px solid var(--rt-amber);outline-offset:2px
       <select class="rt-input" id="rt-filter-bow" onchange="rtApplyCoachFilter()"><option value="">Todas</option><option value="compuesto">Compuesto</option><option value="recurvo">Recurvo</option><option value="barebow">Barebow</option><option value="tradicional">Tradicional</option></select></div>
     <div class="rt-field"><label class="rt-label" for="rt-filter-cat">Categoría</label>
       <select class="rt-input" id="rt-filter-cat" onchange="rtApplyCoachFilter()"><option value="">Todas</option><option value="sub14">Sub 14</option><option value="sub16">Sub 16</option><option value="sub18">Sub 18</option><option value="sub21">Sub 21</option><option value="sub25">Sub 25</option><option value="mayores">Mayores</option></select></div>
+    <div class="rt-field" id="rt-f-club-wrap" style="display:none"><label class="rt-label" for="rt-filter-club">Club</label>
+      <select class="rt-input" id="rt-filter-club" onchange="rtApplyCoachFilter()"></select></div>
+    <div class="rt-field"><label class="rt-label" for="rt-filter-estado">Estado</label>
+      <select class="rt-input" id="rt-filter-estado" onchange="rtApplyCoachFilter()"><option value="">Todos</option><option>Aguascalientes</option><option>Baja California</option><option>Baja California Sur</option><option>Campeche</option><option>Chiapas</option><option>Chihuahua</option><option>Ciudad de México</option><option>Coahuila</option><option>Colima</option><option>Durango</option><option>Estado de México</option><option>Guanajuato</option><option>Guerrero</option><option>Hidalgo</option><option>Jalisco</option><option>Michoacán</option><option>Morelos</option><option>Nayarit</option><option>Nuevo León</option><option>Oaxaca</option><option>Puebla</option><option>Querétaro</option><option>Quintana Roo</option><option>San Luis Potosí</option><option>Sinaloa</option><option>Sonora</option><option>Tabasco</option><option>Tamaulipas</option><option>Tlaxcala</option><option>Veracruz</option><option>Yucatán</option><option>Zacatecas</option></select></div>
     <div class="rt-field">
       <div class="rt-label">Periodo de los reportes</div>
       <div class="rt-tfs" id="rt-time-filter-chips">
@@ -16745,7 +16803,10 @@ button.rt-ban:focus-visible{outline:3px solid var(--rt-amber);outline-offset:2px
       </div>
       <input type="hidden" id="rt-filter-days" value="30">
     </div>
-    <button type="button" class="rt-btn-a" onclick="rtCloseSheet('rt-filter-sheet')">Listo</button>
+    <div class="rt-two">
+      <button type="button" class="rt-btn-s" onclick="rtClearFilters()">Limpiar</button>
+      <button type="button" class="rt-btn-a" onclick="rtCloseSheet('rt-filter-sheet')">Listo</button>
+    </div>
   </div>
 </div>
 
@@ -16952,10 +17013,11 @@ async function rtLoadPlans(){
     // Planes que creé para otros (solo coach)
     let createdPlans = [];
     if(rtIsCoach){
-      const r2 = await rtFetch(`training_plans?created_by=eq.${rtUserId}&assigned_to=neq.${rtUserId}&order=created_at.desc&limit=30`);
+      const r2 = await rtFetch(`training_plans?created_by=eq.${rtUserId}&assigned_to=neq.${rtUserId}&order=created_at.desc&limit=500`);
       createdPlans = await r2.json();
     }
 
+    window._rtArcherProfiles = null;   // los perfiles se leen de nuevo con cada carga de planes
     rtPlans = [...myPlans, ...createdPlans];
     // Deduplicar por id
     const seen = new Set();
@@ -17008,6 +17070,17 @@ function rtRenderPlansList(){
   const showCoach = forOthers.length && rtIsCoach;
   if(showCoach){
     html += `<h2 class="rt-hd">Arqueros<small id="rt-coach-plans-count"></small></h2>
+    <div class="rt-quick" id="rt-quick">
+      <div class="rt-searchbox">
+        <input type="search" id="rt-q" class="rt-input" placeholder="Buscar arquero por nombre" aria-label="Buscar arquero por nombre" autocomplete="off" maxlength="60" value="${rtEsc(window._rtQ||'')}" oninput="rtOnSearch(this.value)">
+        <button type="button" class="rt-q-x" id="rt-q-clear" aria-label="Borrar búsqueda" hidden onclick="rtClearSearch()">×</button>
+      </div>
+      <div class="rt-lbl" id="rt-qg-l">Género</div>
+      <div class="rt-chips" id="rt-q-gender" role="group" aria-labelledby="rt-qg-l"></div>
+      <div class="rt-lbl" id="rt-qc-l">Categoría</div>
+      <div class="rt-chips" id="rt-q-cat" role="group" aria-labelledby="rt-qc-l"></div>
+      <div class="rt-fchips" id="rt-fchips" aria-label="Filtros activos"></div>
+    </div>
     <div class="rt-ban rt-sum"><div class="rt-ban-body">
       <div class="rt-sum-row" style="flex-wrap:wrap"><div class="rt-ban-t">Resumen de arqueros</div><button type="button" class="rt-btn-sm" onclick="rtOpenSheet('rt-cpfa-sheet')">Promedio por flecha</button></div>
       <div class="rt-stats">
@@ -17015,11 +17088,12 @@ function rtRenderPlansList(){
         <div class="rt-stat"><div class="v" id="rt-stat-calenta">—</div><div class="l">Actividades</div></div>
         <div class="rt-stat"><div class="v" id="rt-stat-tiros">—</div><div class="l">Completado</div></div>
       </div>
-      <div class="rt-sum-foot"><span id="rt-filter-sum">Últimos 30 d</span><button type="button" class="rt-btn-sm" onclick="rtOpenSheet('rt-filter-sheet')">Filtros</button></div>
+      <div class="rt-sum-foot"><span id="rt-filter-sum">Últimos 30 d</span><button type="button" class="rt-btn-sm" id="rt-btn-filters" onclick="rtOpenSheet('rt-filter-sheet')">Filtros</button></div>
     </div></div>
     <div id="rt-coach-plans-list">${forOthers.map(p=>rtRenderPlanItem(p,false)).join('')}</div>`;
     // Store for filtering
     window._rtForOthers = forOthers;
+    rtStatsKey = '';   // las cifras se repintan en elementos nuevos: hay que volver a calcularlas
   }
 
   if(!html && !myActive.length){
@@ -17801,7 +17875,8 @@ const RT_CAT_RANGES = [
 ];
 function rtGetAge(birthDate){
   if(!birthDate) return null;
-  const today = new Date(), birth = new Date(birthDate);
+  const today = new Date(), birth = rtParseLocal(birthDate);
+  if(isNaN(birth)) return null;
   let age = today.getFullYear() - birth.getFullYear();
   const m = today.getMonth() - birth.getMonth();
   if(m < 0 || (m===0 && today.getDate() < birth.getDate())) age--;
@@ -17820,62 +17895,140 @@ window.rtSetFilterDays = function(days, btn){
   rtApplyCoachFilter();
 };
 
+// Mismos criterios que el área Coach: género, tipo de arco, categoría, club, estado y búsqueda por nombre.
+const RT_BOW_LABELS = {recurvo:'Recurvo',compuesto:'Compuesto',barebow:'Bare bow',tradicional:'Tradicional'};
+const RT_FILTER_IDS = {club:'rt-filter-club', gender:'rt-filter-gender', bow:'rt-filter-bow', cat:'rt-filter-cat', estado:'rt-filter-estado'};
+let rtFSeq = 0, rtQTimer = null, rtStatsKey = '';
+window._rtQ = window._rtQ || '';
+const rtStrip = s => String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();   // "lopez" encuentra "López"
+const rtNormClub = s => rtStrip(s).replace(/\s+/g,' ').trim();
+
+async function rtEnsureProfiles(){
+  if(window._rtArcherProfiles) return;
+  try{
+    const r = await rtFetch('archer_profiles?select=user_id,display_name,birth_date,estado,club_name,bow_type,gender&limit=1000');
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    const data = await r.json();
+    const m = {}; (Array.isArray(data) ? data : []).forEach(p=>{ m[p.user_id] = p; });
+    window._rtArcherProfiles = m; window._rtProfErr = false;
+  } catch(e){ console.error('rtEnsureProfiles', e); window._rtArcherProfiles = {}; window._rtProfErr = true; }
+}
+function rtReadFilters(){
+  const v = id => (document.getElementById(id) || {}).value || '';
+  return {gender:v(RT_FILTER_IDS.gender), bow:v(RT_FILTER_IDS.bow), cat:v(RT_FILTER_IDS.cat), club:v(RT_FILTER_IDS.club), estado:v(RT_FILTER_IDS.estado), q:window._rtQ||''};
+}
+// skip: ignora un filtro para contar cuántos arqueros tendría cada chip de género o categoría
+function rtArcherPass(uid, f, skip){
+  const toks = rtStrip(f.q).split(/\s+/).filter(Boolean);
+  if(!(f.gender || f.bow || f.cat || f.club || f.estado || toks.length)) return true;
+  const prof = (window._rtArcherProfiles || {})[uid];
+  if(!prof) return false;
+  if(skip!=='gender' && f.gender && prof.gender!==f.gender) return false;
+  if(f.bow && prof.bow_type!==f.bow) return false;
+  if(f.club && rtNormClub(prof.club_name)!==f.club) return false;
+  if(f.estado && prof.estado!==f.estado) return false;
+  if(skip!=='cat' && f.cat){ const c = rtGetCategory(rtGetAge(prof.birth_date)); if(!c || c.key!==f.cat) return false; }
+  if(toks.length){ const nm = rtStrip(prof.display_name || rtArcherNames[uid]); if(!toks.every(t=>nm.includes(t))) return false; }
+  return true;
+}
+// El club solo se ofrece si los arqueros del coach están en más de uno
+function rtFillFilterSheet(){
+  const sel = document.getElementById('rt-filter-club'), wrap = document.getElementById('rt-f-club-wrap'); if(!sel || !wrap) return;
+  const profs = window._rtArcherProfiles || {};
+  const clubs = new Map();
+  [...new Set((window._rtForOthers || []).map(p=>p.assigned_to))].forEach(u=>{ const c = (profs[u] || {}).club_name; if(c) clubs.set(rtNormClub(c), c); });
+  const cur = sel.value;
+  sel.innerHTML = '<option value="">Todos mis clubes</option>' + [...clubs].map(([k,c])=>`<option value="${rtEsc(k)}">${rtEsc(c)}</option>`).join('');
+  sel.value = clubs.has(cur) ? cur : '';
+  wrap.style.display = clubs.size > 1 ? 'block' : 'none';
+}
+function rtRenderQuick(f){
+  const gEl = document.getElementById('rt-q-gender'), cEl = document.getElementById('rt-q-cat'); if(!gEl || !cEl) return;
+  const profs = window._rtArcherProfiles || {};
+  const uids = [...new Set((window._rtForOthers || []).map(p=>p.assigned_to))];
+  const gBase = uids.filter(u=>rtArcherPass(u,f,'gender')), cBase = uids.filter(u=>rtArcherPass(u,f,'cat'));
+  const gN = v => gBase.filter(u=>(profs[u] || {}).gender===v).length;
+  const cN = k => cBase.filter(u=>{ const c = rtGetCategory(rtGetAge((profs[u] || {}).birth_date)); return c && c.key===k; }).length;
+  const chip = (kind,val,label,n,on) => `<button type="button" class="rt-chip${on?' act':''}" data-qk="${kind}" data-qv="${val}" aria-pressed="${on}"${(!on && n===0 && val!=='') ? ' disabled' : ''}>${label} <span class="rt-n">${n}</span></button>`;
+  gEl.innerHTML = chip('gender','','Todos',gBase.length,!f.gender) + chip('gender','varonil','Varonil',gN('varonil'),f.gender==='varonil') + chip('gender','femenil','Femenil',gN('femenil'),f.gender==='femenil');
+  cEl.innerHTML = chip('cat','','Todas',cBase.length,!f.cat) + RT_CAT_RANGES.map(c=>chip('cat',c.key,c.label,cN(c.key),f.cat===c.key)).join('');
+  const x = document.getElementById('rt-q-clear'); if(x) x.hidden = !f.q;
+}
+function rtRenderFchips(f){
+  const el = document.getElementById('rt-fchips'); if(!el) return 0;
+  if(window._rtProfErr){ el.innerHTML = '<div class="rt-qnote">No se pudieron leer los perfiles de los arqueros, así que los filtros no se aplican.</div>'; return 0; }
+  const out = [];
+  if(f.club){ const s = document.getElementById('rt-filter-club'); out.push(['club', (s && s.selectedIndex>=0) ? s.options[s.selectedIndex].text : f.club]); }
+  if(f.gender) out.push(['gender', f.gender==='varonil' ? 'Varonil' : 'Femenil']);
+  if(f.bow) out.push(['bow', RT_BOW_LABELS[f.bow] || f.bow]);
+  if(f.cat) out.push(['cat', (RT_CAT_RANGES.find(c=>c.key===f.cat) || {}).label || f.cat]);
+  if(f.estado) out.push(['estado', f.estado]);
+  el.innerHTML = out.map(([k,l])=>`<button type="button" class="rt-fc" data-fk="${rtEsc(k)}" aria-label="Quitar filtro ${rtEsc(l)}">${rtEsc(l)}</button>`).join('');
+  return out.length;
+}
+
+window.rtSetFilterDays = function(days, btn){
+  document.getElementById('rt-filter-days').value = days;
+  document.querySelectorAll('.rt-tf-btn').forEach(b=>b.classList.remove('rt-tf-act'));
+  if(btn) btn.classList.add('rt-tf-act');
+  rtApplyCoachFilter();
+};
+window.rtOnSearch = function(v){
+  window._rtQ = String(v||'').slice(0,60);
+  clearTimeout(rtQTimer); rtQTimer = setTimeout(rtApplyCoachFilter, 300);
+};
+window.rtClearSearch = function(){
+  const q = document.getElementById('rt-q'); if(q){ q.value = ''; q.focus(); }
+  window._rtQ = ''; rtApplyCoachFilter();
+};
+window.rtClearFilters = function(){
+  Object.values(RT_FILTER_IDS).forEach(id=>{ const s = document.getElementById(id); if(s) s.value = ''; });
+  const q = document.getElementById('rt-q'); if(q) q.value = '';
+  window._rtQ = ''; rtApplyCoachFilter();
+};
+// Género y categoría a la vista son los mismos filtros de la ventana, no un estado aparte
+document.addEventListener('click', function(e){
+  const t = e.target; if(!t || !t.closest) return;
+  const c = t.closest('#rt-quick .rt-chip[data-qk]');
+  if(c){ if(!c.disabled){ const s = document.getElementById(RT_FILTER_IDS[c.dataset.qk]); if(s){ s.value = c.dataset.qv; rtApplyCoachFilter(); } } return; }
+  const fc = t.closest('#rt-fchips .rt-fc');
+  if(fc){ const s = document.getElementById(RT_FILTER_IDS[fc.dataset.fk]); if(s){ s.value = ''; rtApplyCoachFilter(); } }
+});
+
 window.rtApplyCoachFilter = async function(){
-  const gender = document.getElementById('rt-filter-gender')?.value || '';
-  const bow    = document.getElementById('rt-filter-bow')?.value    || '';
-  const cat    = document.getElementById('rt-filter-cat')?.value    || '';
-  const plans  = window._rtForOthers || [];
+  const plans = window._rtForOthers || [];
   if(!plans.length) return;
-
-  // Cargar perfiles con select=* igual que coach tab
-  if(!window._rtArcherProfiles){
-    const session = (await window._supabaseClient.auth.getSession()).data.session;
-    const res = await fetch(
-      window._supabaseSUPA + '/rest/v1/archer_profiles?select=*&limit=500',
-      { headers:{ apikey:window._supabaseAnonKey||'', Authorization:'Bearer '+(session?.access_token||'') } }
-    );
-    const data = await res.json();
-    window._rtArcherProfiles = {};
-    (data||[]).forEach(p=>{ window._rtArcherProfiles[p.user_id] = p; });
-  }
-
-  const profiles = window._rtArcherProfiles;
-  const hasFilter = gender||bow||cat;
-
-  const filtered = !hasFilter ? plans : plans.filter(p=>{
-    const prof = profiles[p.assigned_to] || {};
-    // Género — comparación directa igual que coach tab
-    if(gender && prof.gender !== gender) return false;
-    // Modalidad — bow_type directo
-    if(bow && prof.bow_type !== bow) return false;
-    // Categoría — calculada desde birth_date igual que coach tab
-    if(cat){
-      const age = rtGetAge(prof.birth_date);
-      const c   = rtGetCategory(age);
-      if(!c || c.key !== cat) return false;
-    }
-    return true;
-  });
+  const seq = ++rtFSeq;
+  await rtEnsureProfiles();
+  if(seq !== rtFSeq) return;   // llegó un filtro más nuevo mientras se leían los perfiles
+  rtFillFilterSheet();
+  const f = rtReadFilters();
+  const eff = window._rtProfErr ? {gender:'',bow:'',cat:'',club:'',estado:'',q:''} : f;
+  const filtered = plans.filter(p=>rtArcherPass(p.assigned_to, eff));
+  const hasFilter = !!(eff.gender || eff.bow || eff.cat || eff.club || eff.estado || eff.q.trim());
 
   const listEl  = document.getElementById('rt-coach-plans-list');
   const countEl = document.getElementById('rt-coach-plans-count');
   if(listEl){
     listEl.innerHTML = filtered.length
       ? filtered.map(p=>rtRenderPlanItem(p,false)).join('')
-      : '<div class="rt-empty">Sin planes con ese filtro.</div>';
+      : '<div class="rt-empty">Sin arqueros con esos filtros.<div style="margin-top:10px"><button type="button" class="rt-btn-s" onclick="rtClearFilters()">Quitar filtros</button></div></div>';
   }
   if(countEl){
-    countEl.textContent = hasFilter ? filtered.length+' / '+plans.length+' planes' : plans.length+' planes';
+    const all = new Set(plans.map(p=>p.assigned_to)).size, shown = new Set(filtered.map(p=>p.assigned_to)).size;
+    countEl.textContent = hasFilter ? shown+' de '+all+' arqueros' : all+' arquero'+(all===1?'':'s')+' · '+plans.length+' plan'+(plans.length===1?'':'es');
   }
+  rtRenderQuick(f);
+  const n = rtRenderFchips(f);
+  const fb = document.getElementById('rt-btn-filters'); if(fb) fb.textContent = 'Filtros' + (n ? ' ('+n+')' : '');
   rtUpdateFilterSummary();
-  await rtRenderCoachStats(filtered);
-
-  // Invalidar cache para próxima llamada (perfil puede actualizarse)
-  window._rtArcherProfiles = null;
+  // Las cifras solo se piden de nuevo si cambió el conjunto de planes o el periodo (escribir en la búsqueda no repite las consultas)
+  const key = filtered.map(p=>p.id).sort().join(',') + '|' + (document.getElementById('rt-filter-days')?.value || '30');
+  if(key !== rtStatsKey){ rtStatsKey = key; await rtRenderCoachStats(filtered, seq); }
 };
 
 // Stats agregadas del coach (planes filtrados)
-async function rtRenderCoachStats(plans){
+async function rtRenderCoachStats(plans, seq){
   const elAsist  = document.getElementById('rt-stat-asistencia');
   const elCal    = document.getElementById('rt-stat-calenta');
   const elTiros  = document.getElementById('rt-stat-tiros');
@@ -17915,6 +18068,7 @@ async function rtRenderCoachStats(plans){
   const reports  = reportsRes.ok ? (await reportsRes.json() || []) : [];
   const allActs  = actsRes.ok    ? (await actsRes.json()    || []) : [];
   const scores   = scoresRes.ok  ? (await scoresRes.json()  || []) : [];
+  if(seq!==undefined && seq!==rtFSeq) return;   // llegó un filtro más nuevo mientras se leían los reportes
   // ── MACRO STATS (misma lógica que individual pero para todos los planes) ──
 
   // Reportes: actividades tocadas / total actividades (incluyendo asistencia)
@@ -18039,7 +18193,9 @@ function rtUpdateFilterSummary(){
   const el = document.getElementById('rt-filter-sum'); if(!el) return;
   const txt = id => { const s=document.getElementById(id); return (s && s.value) ? s.options[s.selectedIndex].text : ''; };
   const days = parseInt(document.getElementById('rt-filter-days')?.value || '30');
-  const parts = [txt('rt-filter-gender'),txt('rt-filter-bow'),txt('rt-filter-cat')].filter(Boolean);
+  const q = (window._rtQ || '').trim();
+  const parts = [txt('rt-filter-club'),txt('rt-filter-gender'),txt('rt-filter-bow'),txt('rt-filter-cat'),txt('rt-filter-estado')].filter(Boolean);
+  if(q) parts.push('«'+q+'»');
   parts.push(days>0 ? 'Últimos '+days+' d' : 'Todo el historial');
   el.textContent = parts.join(' · ');
 }
